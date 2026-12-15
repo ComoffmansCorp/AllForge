@@ -1,7 +1,7 @@
 {
 	"goforgeNotice": "Modified by GoForge contributors. See NOTICE.txt.",
 	"enableTelemetry": false,
-	"goforgeBuild": 1,
+	"goforgeBuild": 2,
 	"nameShort": "GoForge",
 	"nameLong": "GoForge",
 	"applicationName": "goforge",
@@ -456,7 +456,7 @@
 	],
 	"reportIssueUrl": "https://github.com/ComoffmansCorp/GoForge/issues/new/choose",
 	"sharedDataFolderName": ".goforge-shared",
-	"goforgeVersion": "0.1.0",
+	"goforgeVersion": "0.3.0-beta.1",
 	"licenseName": "Apache-2.0",
 	"licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0"
 }

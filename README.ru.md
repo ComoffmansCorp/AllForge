@@ -1,10 +1,10 @@
 <p align="center"><img src="docs/images/header.svg" width="100%" alt="GoForge — независимая IDE для Go на macOS"></p>
 
-<p align="center"><a href="https://github.com/ComoffmansCorp/GoForge/releases/download/v0.3.0/GoForge-0.3.0-macos-arm64.dmg"><strong>Скачать для Apple silicon ↓</strong></a> &nbsp; · &nbsp; <a href="https://github.com/ComoffmansCorp/GoForge/releases/tag/v0.3.0">Описание выпуска</a> &nbsp; · &nbsp; <a href="README.md">English</a></p>
+<p align="center"><a href="https://github.com/ComoffmansCorp/GoForge/releases/download/v0.3.0/GoForge-0.3.0-macos-arm64.dmg"><strong>Скачать для Apple silicon ↓</strong></a> &nbsp; · &nbsp; <a href="https://comoffmanscorp.github.io/ComoffmansCorp/goforge/">Обзор IDE</a> &nbsp; · &nbsp; <a href="https://github.com/ComoffmansCorp/GoForge/releases/tag/v0.3.0">Описание выпуска</a> &nbsp; · &nbsp; <a href="README.md">English</a></p>
 
 Одна задача может затрагивать сразу три сервиса. В **GoForge** видно, в каком модуле поменялся код и какие строки стоит посмотреть. Перейдите к изменениям, запустите тесты в отдельном терминале и вернитесь к работающему сервису.
 
-![Изменения в трёх модулях](docs/images/live.png)
+[![Изменения в трёх модулях](docs/images/live.png)](https://comoffmanscorp.github.io/ComoffmansCorp/goforge/)
 
 ## Установка
 

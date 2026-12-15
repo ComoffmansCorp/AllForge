@@ -3,6 +3,7 @@
 
 <p align="center">
   <a href="https://github.com/ComoffmansCorp/GoForge/releases/download/v0.3.0/GoForge-0.3.0-macos-arm64.dmg"><strong>Download for Apple silicon ↓</strong></a>
+  &nbsp; · &nbsp; <a href="https://comoffmanscorp.github.io/ComoffmansCorp/goforge/?lang=en">Interactive tour</a>
   &nbsp; · &nbsp; <a href="https://github.com/ComoffmansCorp/GoForge/releases/tag/v0.3.0">Release notes</a>
   &nbsp; · &nbsp; <a href="ROADMAP.md">Roadmap</a>
   &nbsp; · &nbsp; <a href="README.ru.md">По-русски</a>
@@ -10,7 +11,7 @@
 
 Say a change touches three Go services. **GoForge** shows which files changed in each one, lets you jump to the exact lines, and keeps your terminals running while you switch contexts. It works with edits made in another editor, a generator, or an external coding agent.
 
-![GoForge showing live edits in three local services](docs/images/live.png)
+[![GoForge showing live edits in three local services](docs/images/live.png)](https://comoffmanscorp.github.io/ComoffmansCorp/goforge/?lang=en)
 
 ## Install GoForge
 

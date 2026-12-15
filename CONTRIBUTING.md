@@ -16,7 +16,7 @@ bun test port/goforge/tests
 
 ## Building for Apple silicon
 
-Use macOS with Command Line Tools, Rust 1.100.0, cargo-gc 0.2.0, Zig 0.17.1, CMake, Node 24, Go and Python with dmgbuild 2.0.0. The native source consumes a pinned read-only checkout of Code - OSS. Only the macOS package is supported for this preview.
+Use macOS with Command Line Tools, Rust 1.100.0, cargo-gc 0.2.0, Zig 0.17.1, CMake, Node 24, Go and Python with dmgbuild 2.0.0. The native source consumes a pinned read-only checkout of Code - OSS. Only the macOS package is supported for this release.
 
 ```sh
 git clone --depth 1 --branch 1.150.0 https://github.com/microsoft/vscode.git upstream

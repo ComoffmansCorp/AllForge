@@ -1,0 +1,59 @@
+{
+  "name": "projects",
+  "publisher": "goforge",
+  "version": "0.1.0",
+  "displayName": "GoForge · Projects",
+  "description": "Pin folders, switch to another Go project or reopen a recent workspace.",
+  "license": "Apache-2.0",
+  "engines": {"vscode": "^1.110.0"},
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished","onView:goforge.projects.list","onCommand:goforge.projects.pick"],
+  "capabilities": {"untrustedWorkspaces":{"supported":true}},
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [{"id":"goforge-projects","title":"Projects","icon":"./projects.svg"}]
+    },
+    "views": {
+      "goforge-projects": [{"id":"goforge.projects.list","name":"Projects","icon":"./projects.svg","contextualTitle":"Projects"}]
+    },
+    "viewsWelcome": [
+      {"view":"goforge.projects.list","contents":"Keep your Go projects here.\n[Add Project](command:goforge.projects.add)\n[Open Recent](command:workbench.action.openRecent)"}
+    ],
+    "commands": [
+      {"command":"goforge.projects.pick","title":"Switch Project","category":"GoForge","icon":"$(search)"},
+      {"command":"goforge.projects.add","title":"Add Project","category":"GoForge","icon":"$(add)"},
+      {"command":"goforge.projects.pinCurrent","title":"Pin Current Project","category":"GoForge","icon":"$(pin)","enablement":"workbenchState != empty"},
+      {"command":"goforge.projects.open","title":"Open Project","category":"GoForge","icon":"$(folder-opened)"},
+      {"command":"goforge.projects.openNew","title":"Open in New Window","category":"GoForge","icon":"$(empty-window)"},
+      {"command":"goforge.projects.pin","title":"Pin Project","category":"GoForge","icon":"$(pin)"},
+      {"command":"goforge.projects.unpin","title":"Unpin Project","category":"GoForge","icon":"$(pinned)"},
+      {"command":"goforge.projects.rename","title":"Edit Display Name","category":"GoForge","icon":"$(edit)"},
+      {"command":"goforge.projects.forget","title":"Remove from Projects","category":"GoForge","icon":"$(close)"}
+    ],
+    "menus": {
+      "view/title": [
+        {"command":"goforge.projects.add","when":"view == goforge.projects.list","group":"navigation@1"},
+        {"command":"goforge.projects.pinCurrent","when":"view == goforge.projects.list && workbenchState != empty && !goforge.live.active","group":"navigation@2"},
+        {"command":"goforge.projects.pick","when":"view == goforge.projects.list","group":"navigation@3"}
+      ],
+      "view/item/context": [
+        {"command":"goforge.projects.pin","when":"view == goforge.projects.list && viewItem == recent","group":"inline@1"},
+        {"command":"goforge.projects.unpin","when":"view == goforge.projects.list && viewItem == pinned","group":"inline@1"},
+        {"command":"goforge.projects.openNew","when":"view == goforge.projects.list && viewItem != group","group":"inline@2"},
+        {"command":"goforge.projects.rename","when":"view == goforge.projects.list && viewItem != group","group":"project@1"},
+        {"command":"goforge.projects.forget","when":"view == goforge.projects.list && viewItem != group","group":"project@2"}
+      ],
+      "commandPalette": [
+        {"command":"goforge.projects.open","when":"false"},
+        {"command":"goforge.projects.openNew","when":"false"},
+        {"command":"goforge.projects.pin","when":"false"},
+        {"command":"goforge.projects.unpin","when":"false"},
+        {"command":"goforge.projects.rename","when":"false"},
+        {"command":"goforge.projects.forget","when":"false"}
+      ]
+    },
+    "keybindings": [
+      {"command":"goforge.projects.pick","mac":"cmd+alt+p","key":"ctrl+alt+p"}
+    ]
+  }
+}

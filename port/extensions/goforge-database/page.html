@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-@@nonce@@'; style-src 'nonce-@@nonce@@'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Sources and Drivers</title>
+<style nonce="@@nonce@@">@@style@@</style>
+</head><body>
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.6" rx="8.5" ry="3.3"/><path d="M3.5 5.6v12.7c0 4.5 17 4.5 17 0V5.6M3.5 12c0 4.5 17 4.5 17 0"/></symbol>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M2 7a2 2 0 0 1 2-2h6l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></symbol>
+<symbol id="plug" viewBox="0 0 24 24"><path d="M9 3v5m6-5v5M5 8h14M7 8v4a5 5 0 0 0 10 0V8m-5 9v2q0 2-2 2H6"/></symbol>
+</defs></svg>
+<header><svg><use href="#db"/></svg><h1>Data Sources and Drivers</h1></header>
+<main>
+<aside>
+<div class="railhead"><strong>Data Sources</strong><button id="add" title="Add data source" aria-label="Add data source">+</button>
+<button id="remove" title="Remove data source" aria-label="Remove data source">−</button></div>
+<div id="menu" hidden><button data-new="postgres">PostgreSQL</button><button data-new="mysql">MySQL</button><button data-new="sqlite">SQLite</button><button data-new="redis">Redis</button><button data-new="clickhouse">ClickHouse</button></div>
+<div class="group"><svg><use href="#folder"/></svg>Project</div>
+<nav id="list"></nav>
+</aside>
+<section id="details">
+<div id="scroll">
+<div id="empty" hidden><svg><use href="#db"/></svg><strong>No data sources</strong><button id="first">Add data source</button></div>
+<div id="editor">
+<div class="fields intro">
+<label for="name">Name</label><input id="name" maxlength="90" autocomplete="off">
+<label for="comment">Comment</label><input id="comment" maxlength="300" placeholder="Optional" autocomplete="off">
+</div>
+<div id="tabs" role="tablist">
+<button role="tab" data-tab="general" aria-selected="true">General</button>
+<button role="tab" data-tab="options">Options</button>
+<button role="tab" data-tab="ssl">SSL</button>
+<button role="tab" data-tab="schemas">Schemas</button>
+</div>
+<div class="tab fields" id="general">
+<label for="driver">Driver</label><select id="driver"><option value="postgres">PostgreSQL</option><option value="mysql">MySQL</option><option value="sqlite">SQLite</option><option value="redis">Redis</option><option value="clickhouse">ClickHouse</option></select>
+<div id="server" class="subgrid">
+<label for="host">Host</label><div class="pair"><input id="host" spellcheck="false"><label for="port">Port</label><input id="port" inputmode="numeric" maxlength="5"></div>
+<label for="user">User</label><input id="user" autocomplete="off">
+<label for="password">Password</label><input type="password" id="password" placeholder="Not saved" autocomplete="off">
+<label id="dbLabel" for="database">Database</label><input id="database" autocomplete="off">
+</div>
+<div id="local" class="subgrid" hidden>
+<label for="file">File</label><div class="file"><input id="file" placeholder="Path to an existing SQLite file"><button id="browse" title="Choose file" aria-label="Choose SQLite file"><svg><use href="#folder"/></svg></button></div>
+</div>
+<label for="url">URL</label><input readonly id="url" spellcheck="false" aria-label="Connection URL without password">
+<div id="driverNotes" hidden>
+<label id="scanLabel" class="check" hidden><input type="checkbox" id="previewKeys"> Preview up to 100 key names with SCAN</label>
+<p id="protocol"></p></div>
+</div>
+<div class="tab fields" id="options" hidden>
+<label for="timeout">Timeout</label><div class="number"><input id="timeout" type="number" min="1" max="30" step="1">seconds</div>
+</div>
+<div class="tab" id="ssl" hidden>
+<label class="check"><input id="tls" type="checkbox"> Use TLS and verify the server certificate</label>
+<p id="tlsNote"></p>
+</div>
+<div class="tab" id="schemas" hidden></div></div></div>
+<div class="test"><button id="test"><svg><use href="#plug"/></svg>Test Connection</button><output id="result" aria-live="polite"></output></div>
+</section>
+</main>
+<footer><span id="notice" role="status"></span><button id="cancel">Cancel</button><button id="apply" disabled>Apply</button><button id="ok" class="primary">OK</button></footer>
+<script nonce="@@nonce@@">@@client@@</script>
+</body></html>

@@ -1,0 +1,24 @@
+#!/bin/bash
+# A clean path also protects compile-time env! constants, which rustc's
+# --remap-path-prefix alone cannot rewrite.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+[[ "$(uname -sm)" == "Darwin arm64" ]] || { echo "macOS arm64 required"; exit 1; }
+rev=c1c08d4bc39acf595a956a93846b9cd257d466af
+test "$(git -C upstream rev-parse HEAD)" = "$rev"
+git -C upstream diff --quiet HEAD
+git diff --quiet HEAD || { echo "Commit changes before building a release"; exit 1; }
+stage=$(mktemp -d /private/tmp/goforge-source.XXXXXXXX)
+trap 'rm -rf "$stage"' EXIT
+git archive HEAD | tar -xf - -C "$stage"
+mkdir "$stage/upstream"
+git -C upstream archive HEAD | tar -xf - -C "$stage/upstream"
+export CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
+export CARGO_PROFILE_RELEASE_OPT_LEVEL=2 CARGO_PROFILE_RELEASE_DEBUG=0 CARGO_PROFILE_RELEASE_STRIP=symbols
+export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$HOME=/builder"$'\x1f'"--remap-path-prefix=$stage=/goforge"
+(cd "$stage/native" && cargo gc build --release --locked -p app)
+export BINARY="$stage/native/target/release/rscode"
+export OUT="$stage/GoForge.app"
+port/goforge/package-macos
+python3 port/goforge/check-package.py "$OUT"
+APP="$OUT" port/goforge/make-dmg

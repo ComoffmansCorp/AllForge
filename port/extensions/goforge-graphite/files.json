@@ -1,0 +1,118 @@
+{
+  "iconDefinitions": {
+    "go": {
+      "iconPath": "./icons/go.svg"
+    },
+    "go-light": {
+      "iconPath": "./icons/go-light.svg"
+    },
+    "go-test": {
+      "iconPath": "./icons/go-test.svg"
+    },
+    "go-test-light": {
+      "iconPath": "./icons/go-test-light.svg"
+    },
+    "file": {
+      "iconPath": "./icons/file.svg"
+    },
+    "file-light": {
+      "iconPath": "./icons/file-light.svg"
+    },
+    "folder": {
+      "iconPath": "./icons/folder.svg"
+    },
+    "folder-light": {
+      "iconPath": "./icons/folder-light.svg"
+    },
+    "open": {
+      "iconPath": "./icons/open.svg"
+    },
+    "open-light": {
+      "iconPath": "./icons/open-light.svg"
+    },
+    "sql": {
+      "iconPath": "./icons/sql.svg"
+    },
+    "sql-light": {
+      "iconPath": "./icons/sql-light.svg"
+    },
+    "json": {
+      "iconPath": "./icons/json.svg"
+    },
+    "json-light": {
+      "iconPath": "./icons/json-light.svg"
+    },
+    "yaml": {
+      "iconPath": "./icons/yaml.svg"
+    },
+    "yaml-light": {
+      "iconPath": "./icons/yaml-light.svg"
+    },
+    "proto": {
+      "iconPath": "./icons/proto.svg"
+    },
+    "proto-light": {
+      "iconPath": "./icons/proto-light.svg"
+    },
+    "docker": {
+      "iconPath": "./icons/docker.svg"
+    },
+    "docker-light": {
+      "iconPath": "./icons/docker-light.svg"
+    },
+    "make": {
+      "iconPath": "./icons/make.svg"
+    },
+    "make-light": {
+      "iconPath": "./icons/make-light.svg"
+    }
+  },
+  "light": {
+    "file": "file-light",
+    "folder": "folder-light",
+    "folderExpanded": "open-light",
+    "fileExtensions": {
+      "go": "go-light",
+      "sql": "sql-light",
+      "yaml": "yaml-light",
+      "yml": "yaml-light",
+      "json": "json-light",
+      "jsonc": "json-light",
+      "proto": "proto-light"
+    },
+    "fileNames": {
+      "dockerfile": "docker-light",
+      "makefile": "make-light",
+      "go.mod": "file-light",
+      "go.sum": "file-light"
+    },
+    "languageIds": {
+      "go": "go-light",
+      "dockerfile": "docker-light",
+      "makefile": "make-light"
+    }
+  },
+  "file": "file",
+  "folder": "folder",
+  "folderExpanded": "open",
+  "fileExtensions": {
+    "go": "go",
+    "sql": "sql",
+    "yaml": "yaml",
+    "yml": "yaml",
+    "json": "json",
+    "jsonc": "json",
+    "proto": "proto"
+  },
+  "fileNames": {
+    "dockerfile": "docker",
+    "makefile": "make",
+    "go.mod": "file",
+    "go.sum": "file"
+  },
+  "languageIds": {
+    "go": "go",
+    "dockerfile": "docker",
+    "makefile": "make"
+  }
+}

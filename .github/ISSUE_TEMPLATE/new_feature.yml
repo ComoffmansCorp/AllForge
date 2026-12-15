@@ -1,0 +1,15 @@
+# Modified for GoForge.
+name: Suggest a feature
+description: Describe a Go workflow you want to improve
+body:
+  - type: textarea
+    id: workflow
+    attributes:
+      label: What are you trying to do?
+      description: Use an example without private data.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would make it easier?

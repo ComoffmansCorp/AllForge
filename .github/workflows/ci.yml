@@ -1,0 +1,89 @@
+# GoForge continuous integration. Releases are published separately after verification.
+name: GoForge
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop, 'feature/**', 'fix/**', 'release/**']
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: goforge-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.5
+          no-cache: true
+      - name: Check release metadata and editor assets
+        run: |
+          bun port/goforge/design.ts --check
+          bun port/tools/docs-check.ts
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "$GITHUB_REF_NAME" = "v$(jq -r .goforgeVersion port/product.json)"
+            grep -qFx "## $GITHUB_REF_NAME" CHANGELOG.md
+          fi
+      - name: Test Go tooling, search, sessions and databases
+        run: |
+          bun test port/goforge/tests
+          (cd port/fixtures/goforge/user-service && go test ./...)
+
+  macos:
+    needs: checks
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
+    runs-on: macos-26
+    timeout-minutes: 85
+    env:
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_BUILD_JOBS: '3'
+      GOTELEMETRY: 'off'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.5
+          no-cache: true
+      - name: Install build tools and fetch pinned sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          git clone --quiet --depth=1 --branch 1.150.0 https://github.com/microsoft/vscode.git upstream
+          test "$(git -C upstream rev-parse HEAD)" = c1c08d4bc39acf595a956a93846b9cd257d466af
+          rustup toolchain install 1.100.0 --profile minimal --component rustfmt,clippy
+          cargo +1.100.0 install cargo-gc --version 0.2.0 --locked
+          curl -fsSL --retry 3 https://ziglang.org/download/0.17.1/zig-aarch64-macos-0.17.1.tar.xz -o "$RUNNER_TEMP/zig.tar.xz"
+          echo "75f1bc7a1e9852f17ec9a0c1895f767c4ec56d46bc8a834920eece1d0359dd8d  $RUNNER_TEMP/zig.tar.xz" | shasum -a 256 -c -
+          tar xJf "$RUNNER_TEMP/zig.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/zig-aarch64-macos-0.17.1" >> "$GITHUB_PATH"
+          port/tools/fetch-ghostty-zig-packages
+          python3 -m venv "$RUNNER_TEMP/dmg"
+          "$RUNNER_TEMP/dmg/bin/pip" install dmgbuild==2.0.0
+          echo "$RUNNER_TEMP/dmg/bin" >> "$GITHUB_PATH"
+      - name: Test the macOS workbench
+        run: port/tools/cargo-test goforge product::tests workbench::themes::tests workbench::menubar::tests
+      - name: Package Apple silicon disk image and verify SHA-256
+        if: github.event_name != 'pull_request'
+        run: port/goforge/build-release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: github.event_name != 'pull_request'
+        with:
+          name: GoForge-macos-arm64
+          path: dist/GoForge-*.dmg*
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0

@@ -1,0 +1,26 @@
+# Modified for GoForge.
+name: Report a bug
+description: Help reproduce a GoForge issue on macOS
+body:
+  - type: markdown
+    attributes:
+      value: "Use a minimal public example. Remove secrets, paths and internal data. Report security issues through the Security tab."
+  - type: input
+    id: version
+    attributes:
+      label: GoForge version and macOS version
+      placeholder: 0.3.0-beta.1, macOS 26, Apple silicon
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true

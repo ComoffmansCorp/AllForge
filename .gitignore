@@ -1,0 +1,16 @@
+# Modified for GoForge distribution.
+.DS_Store
+.claude/
+# No trailing slash: a symlinked upstream must be ignored too, or port/tools/studio syncs it as a broken link.
+/upstream
+/native/target
+/out-exthost/
+/node_modules
+/port/results/raw
+/result
+
+/dist/
+*.dmg
+*.app/
+*.p12
+*.mobileprovision

@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+bun design.ts
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+swiftc render.swift -o "$dir/render"
+for icon in icons/*.svg goforge.svg; do "$dir/render" "$icon" "${icon%.svg}.png"; done

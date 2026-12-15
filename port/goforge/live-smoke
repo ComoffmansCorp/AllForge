@@ -1,0 +1,19 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+: "${APP:?Set APP to the absolute path of a packaged GoForge executable}"
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+mkdir "$dir/demo"
+printf 'disposable\n' >"$dir/demo/.goforge-test"
+printf 'module example.org/demo\n\ngo 1.22\n' >"$dir/demo/go.mod"
+printf 'package demo\n\nconst Answer = 0\n' >"$dir/demo/model.go"
+printf 'package demo\n\nfunc Value() int { return 0 }\n' >"$dir/demo/service.go"
+for service in demo/orders demo/inventory payments; do
+  mkdir "$dir/$service"
+  printf 'module example.org/%s\n\ngo 1.22\n' "$service" >"$dir/$service/go.mod"
+  printf 'package main\n\nfunc main() {}\n' >"$dir/$service/main.go"
+done
+tests="$PWD/port/fixtures/extensions/goforge-smoke"
+GOPROXY=off GOTELEMETRY=off GOTOOLCHAIN=local "$APP" "$dir/demo" --user-data-dir "$dir/profile" --skip-welcome --disable-workspace-trust \
+  --extensionDevelopmentPath="$tests" --extensionTestsPath="$tests/tests/live.js"

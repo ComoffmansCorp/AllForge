@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="222" viewBox="0 0 1160 222" role="img" aria-labelledby="name">
+  <title id="name">GoForge · An independent IDE for Go on macOS</title>
+  <rect x="1" y="1" width="1158" height="220" rx="22" fill="#191c20" stroke="#31383d"/>
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.25" fill="#434b52"/></pattern>
+    <linearGradient id="fade"><stop stop-color="#191c20"/><stop offset="1" stop-color="#191c20" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect x="570" y="10" width="560" height="200" fill="url(#grid)"/>
+  <rect x="570" y="10" width="260" height="200" fill="url(#fade)"/>
+  <g fill="none" stroke-width="3" stroke-linecap="round">
+    <path d="M740 60H856Q880 60 880 84V96Q880 120 904 120H1080" stroke="#80c5c6"/>
+    <path d="M800 160H954Q980 160 980 134V86Q980 60 1006 60H1060" stroke="#c3a8d9"/>
+    <path d="M680 100H774Q800 100 800 126V160" stroke="#9abfd8"/>
+    <g fill="#191c20" stroke="#80c5c6"><circle cx="740" cy="60" r="7"/><circle cx="1080" cy="120" r="7"/></g>
+    <circle cx="680" cy="100" r="7" stroke="#9abfd8" fill="#191c20"/>
+    <circle cx="800" cy="160" r="7" stroke="#c3a8d9" fill="#191c20"/><circle cx="1060" cy="60" r="7" stroke="#c3a8d9" fill="#191c20"/>
+    <circle cx="980" cy="120" r="16" stroke="#80c5c6" stroke-opacity=".35" fill="#191c20"/><circle cx="980" cy="120" r="8" fill="#80c5c6"/>
+    <path transform="translate(60 53) scale(2.35)" d="M32 6a20 20 0 1 0 12 23H32M24 24 43 5" stroke="#80c5c6" stroke-width="6.8" stroke-linejoin="round"/>
+  </g>
+  <g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
+    <text x="204" y="116" fill="#f3f5f6" font-size="68" letter-spacing="-2" font-weight="650">GoForge</text>
+    <text x="208" y="155" fill="#aebbc4" font-size="24">An independent IDE for Go on macOS</text>
+  </g>
+</svg>

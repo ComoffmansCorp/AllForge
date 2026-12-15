@@ -1,0 +1,30 @@
+{
+  "name":"run",
+  "publisher":"goforge",
+  "version":"0.1.0",
+  "displayName":"GoForge · Search and Run",
+  "description":"Find files, Go symbols, text and project actions. Run saved commands in separate terminals.",
+  "license":"Apache-2.0",
+  "engines":{"vscode":"^1.110.0"},
+  "main":"./extension.js",
+  "enabledApiProposals":["findTextInFiles"],
+  "activationEvents":["onStartupFinished","onCommand:goforge.search","onCommand:goforge.run.manage","onCommand:goforge.run.pick"],
+  "capabilities":{"untrustedWorkspaces":{"supported":"limited","description":"Search remains available. Terminal commands require a trusted project."}},
+  "contributes":{
+    "commands":[
+      {"command":"goforge.shortcuts","title":"Keyboard Shortcuts Guide","category":"GoForge","icon":"$(keyboard)"},
+      {"command":"goforge.search","title":"Search Everywhere","category":"GoForge","icon":"$(search)"},
+      {"command":"goforge.run.manage","title":"Run Configurations","category":"GoForge","icon":"$(terminal)","enablement":"workbenchState != empty"},
+      {"command":"goforge.run.pick","title":"Run in New Terminal","category":"GoForge","icon":"$(play-circle)","enablement":"workbenchState != empty && isWorkspaceTrusted"}
+    ],
+    "keybindings":[
+      {"key":"shift shift","command":"goforge.search","when":"!inQuickOpen && !terminalFocus"},
+      {"key":"ctrl+y","mac":"cmd+y","command":"goforge.search.togglePreview","when":"goforgeSearchVisible"},
+      {"key":"ctrl+shift+a","mac":"cmd+shift+a","command":"goforge.search","args":"> ","when":"!inQuickOpen"},
+      {"key":"tab","command":"goforge.search.nextTab","when":"goforgeSearchVisible"},
+      {"key":"shift+tab","command":"goforge.search.previousTab","when":"goforgeSearchVisible"},
+      {"key":"ctrl+alt+j","mac":"cmd+alt+j","command":"goforge.search","when":"!inQuickOpen"},
+      {"key":"ctrl+alt+r","mac":"cmd+alt+r","command":"goforge.run.pick","when":"workbenchState != empty && !inQuickOpen"}
+    ]
+  }
+}

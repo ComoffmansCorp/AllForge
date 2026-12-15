@@ -1,0 +1,29 @@
+:root {
+  --gf-editor: var(--vscode-editor-background, #17191C);
+  --gf-sidebar: var(--vscode-sideBar-background, #1D1F23);
+  --gf-toolbar: var(--vscode-titleBar-activeBackground, #1D1F23);
+  --gf-terminal: var(--vscode-terminal-background, #17191C);
+  --gf-raised: var(--vscode-input-background, #292C31);
+  --gf-border: var(--vscode-panel-border, #2B2E32);
+  --gf-accent: var(--vscode-textLink-foreground, #80C5C6);
+  --gf-text: var(--vscode-editor-foreground, #D8DADD);
+  --gf-secondary: var(--vscode-descriptionForeground, #A1A7AF);
+  --gf-muted: var(--vscode-editorLineNumber-foreground, #777F89);
+  --gf-selection: var(--vscode-list-inactiveSelectionBackground, #2D363B);
+  --gf-active: var(--vscode-editor-lineHighlightBackground, #20252A);
+  --gf-success: var(--vscode-testing-iconPassed, #88BF9B);
+  --gf-warning: var(--vscode-editorWarning-foreground, #E4B96C);
+  --gf-error: var(--vscode-errorForeground, #E78B8B);
+  --gf-keyword: #C3A8D9;
+  --gf-string: #A5CC9A;
+  --gf-function: var(--vscode-terminal-ansiCyan, #86C6CC);
+  --gf-comment: #79958D;
+  --gf-type: var(--vscode-terminal-ansiBlue, #9ABFD8);
+  --gf-overlay: var(--vscode-quickInput-background, #232529);
+  --gf-edge: var(--vscode-widget-border, #40454B);
+  --gf-chosen: var(--vscode-focusBorder, #335F65);
+  --gf-light: #FAFAFA;
+  --gf-transparent: #00000000;
+}
+body.vscode-light,body.vscode-high-contrast-light{color-scheme:light}
+body.vscode-dark,body.vscode-high-contrast{color-scheme:dark}

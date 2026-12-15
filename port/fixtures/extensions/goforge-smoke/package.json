@@ -1,0 +1,1 @@
+{"name":"go-smoke","publisher":"goforge","version":"0.1.0","engines":{"vscode":"^1.110.0"},"main":"./extension.js"}

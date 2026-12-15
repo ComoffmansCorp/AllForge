@@ -1,0 +1,97 @@
+#!/bin/bash
+# Local Apple Silicon package. Use only a verified RSCode archive for the matching runtime assets.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+[[ "$(uname -sm)" == "Darwin arm64" ]] || { echo "Requires macOS arm64"; exit 1; }
+out=${OUT:-"$PWD/native/target/GoForge.app"}
+[[ "$out" == /*.app && ! -e "$out" ]] || { echo "Provide a new absolute OUT path ending in .app"; exit 1; }
+bin=${BINARY:-"$PWD/native/target/release/rscode"}
+test -x "$bin"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+archive=${RSCODE_ZIP:-"$tmp/RSCode.zip"}
+vsix=${GO_VSIX:-"$tmp/go.vsix"}
+[[ -f "$archive" ]] || curl -fLsS --retry 3 https://github.com/rokartur/rscode/releases/download/v1.150.0.1/RSCode-1.150.0.1-darwin-arm64.zip -o "$archive"
+[[ -f "$vsix" ]] || curl -fLsS --retry 3 https://open-vsx.org/api/golang/Go/0.58.0/file/golang.Go-0.58.0.vsix -o "$vsix"
+echo "8239391aaea77ecfb0cc253ccd0550dd01cda748597ade7a27f38e7aa01b618b  $archive" | shasum -a 256 -c -
+echo "bc638d118041fe91c2b437c7bc478adac9e1b9525490ab39770f4bf10f58a78d  $vsix" | shasum -a 256 -c -
+ditto -x -k "$archive" "$tmp"
+codesign --verify --deep --strict "$tmp/RSCode.app"
+bun port/goforge/design.ts --check
+bun port/tools/build-exthost
+src="$tmp/RSCode.app/Contents"
+dest="$tmp/GoForge.app/Contents"
+res="$dest/Resources"
+app="$res/app"
+mkdir -p "$dest/MacOS" "$res"
+cp "$bin" "$dest/MacOS/goforge"
+cp "$src/MacOS/bun" "$dest/MacOS/"
+cp "$src/PkgInfo" "$dest/"
+# Only ship development tooling for Go. Keep the editor services, configuration
+# grammars and templates routinely used alongside Go services.
+mkdir -p "$app/extensions"
+for entry in "$src/Resources/app/"*; do
+  [[ "${entry##*/}" == extensions ]] || cp -R "$entry" "$app/"
+done
+for ext in node_modules go git git-base github merge-conflict references-view search-result \
+  diff log terminal-suggest debug-server-ready debug-auto-launch configuration-editing \
+  json json-language-features sql yaml xml dotenv make shellscript docker ini \
+  markdown-basics markdown-language-features markdown-math html css emmet \
+  christian-kohler.path-intellisense tombi-toml.tombi theme-defaults theme-modern-icons theme-seti \
+  theme-monokai theme-solarized-dark theme-solarized-light; do
+  cp -R "$src/Resources/app/extensions/$ext" "$app/extensions/"
+done
+cp "$src/Resources/"*.icns "$res/"
+cp out-exthost/bootstrap-exthost.js "$app/out-exthost/"
+for extension in port/extensions/goforge-*; do
+  cp -R "$extension" "$app/extensions/"
+done
+cp LICENSE.txt NOTICE.txt "$app/"
+cp -R port/goforge/licenses "$app/licenses"
+cp PRIVACY.md "$app/"
+cp port/goforge/OFL.txt "$app/JetBrainsMono-OFL.txt"
+unzip -q "$vsix" 'extension/*' -d "$tmp/go"
+mv "$tmp/go/extension" "$app/extensions/golang.go"
+# Exclude upstream CI logs from the redistributable extension.
+rm -f "$app/extensions/golang.go/"{go-package-output,npm-output}.log
+mkdir -p "$app/extensions/golang.go/bin"
+if [[ -n "${VSCGO:-}" ]]; then
+  go version -m "$VSCGO" | grep -q $'mod\tgithub.com/golang/vscode-go\tv0.58.0\t'
+  cp "$VSCGO" "$app/extensions/golang.go/bin/vscgo"
+else
+  GOBIN="$app/extensions/golang.go/bin" go install -trimpath github.com/golang/vscode-go/vscgo@v0.58.0
+fi
+# The product version presented to extensions must remain that of VS Code.
+PRODUCT='{}' PRERELEASE=0 VERSION=1.150.0 bun -e 'import {buildProduct} from "./port/tools/app-files.ts"; console.log(JSON.stringify(await buildProduct(),null,2))' >"$app/product.json"
+sed -e 's/@@APPNAME@@/goforge/g' -e 's/@@NAME@@/goforge/g' upstream/resources/darwin/bin/code.sh >"$app/bin/code"
+chmod +x "$app/bin/code"
+python3 - "$src/Info.plist" "$dest/Info.plist" "$app/product.json" <<'PY'
+import json, plistlib, re, sys
+with open(sys.argv[1],"rb") as f: info = plistlib.load(f)
+with open(sys.argv[3]) as f: p = json.load(f)
+assert not p.get('updateUrl') and p['nameShort']=='GoForge' and p['version']=='1.150.0'
+assert re.fullmatch(r'\d+\.\d+\.\d+(-(beta|rc)\.[1-9]\d*)?', p['goforgeVersion'])
+assert type(p['goforgeBuild']) is int and p['goforgeBuild'] > 0
+info.pop('CFBundleIconName',None)
+info.update(CFBundleName=p['nameShort'], CFBundleDisplayName=p['nameLong'],
+  CFBundleExecutable=p['applicationName'], CFBundleIdentifier=p['darwinBundleIdentifier'],
+  CFBundleVersion=str(p['goforgeBuild']), CFBundleShortVersionString=p['goforgeVersion'].split('-')[0],
+  GoForgeVersion=p['goforgeVersion'], CFBundleGetInfoString='GoForge '+p['goforgeVersion'],
+  CFBundleURLTypes=[dict(CFBundleURLName=p['nameShort'],CFBundleURLSchemes=[p['urlProtocol']])],
+  NSHumanReadableCopyright='© 2026 GoForge contributors. Licenses and credits in Contents/Resources/app/NOTICE.txt.')
+with open(sys.argv[2],"wb") as f: plistlib.dump(info,f)
+PY
+mkdir "$tmp/AppIcon.iconset"
+for size in 16 32 128 256 512; do
+  for scale in 1 2; do
+    suffix=''; if [[ $scale = 2 ]]; then suffix='@2x'; fi
+    sips -Z $((size * scale)) port/goforge/goforge.png --out "$tmp/AppIcon.iconset/icon_${size}x${size}${suffix}.png" >/dev/null
+  done
+done
+iconutil --convert icns -o "$res/AppIcon.icns" "$tmp/AppIcon.iconset"
+codesign -f -s - "$app/extensions/golang.go/bin/vscgo"
+codesign -f -s - "$tmp/GoForge.app"
+codesign --verify --strict --deep "$tmp/GoForge.app"
+mkdir -p "$(dirname "$out")"
+mv "$tmp/GoForge.app" "$out"
+echo "Built $out"

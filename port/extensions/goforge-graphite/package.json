@@ -1,0 +1,59 @@
+{
+  "name": "graphite",
+  "publisher": "goforge",
+  "displayName": "GoForge · Color Themes",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "engines": { "vscode": "^1.110.0" },
+  "categories": ["Themes"],
+  "contributes": {
+    "themes": [
+      { "id": "Dark Graphite", "label": "Dark Graphite", "uiTheme": "vs-dark", "path": "./graphite.json" },
+      {"id": "GoForge Darcula", "label": "GoForge Darcula", "uiTheme": "vs-dark", "path": "./darcula.json"},
+      {"id": "GoForge Islands Light", "label": "GoForge Islands Light", "uiTheme": "vs", "path": "./islands-light.json"},
+      {"id": "GoForge One Dark", "label": "GoForge One Dark", "uiTheme": "vs-dark", "path": "./one-dark.json"},
+      {"id": "GoForge Nord", "label": "GoForge Nord", "uiTheme": "vs-dark", "path": "./nord.json"},
+      {"id": "GoForge Gruvbox", "label": "GoForge Gruvbox", "uiTheme": "vs-dark", "path": "./gruvbox.json"},
+      {"id": "GoForge GitHub Light", "label": "GoForge GitHub Light", "uiTheme": "vs", "path": "./github-light.json"}
+    ],
+    "iconThemes": [
+      { "id": "goforge", "label": "GoForge", "path": "./files.json" }
+    ],
+    "configuration": {
+      "title": "GoForge",
+      "properties": {
+        "goforge.layout.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Use the compact GoForge toolbar and tool shortcuts on macOS."
+        }
+      }
+    },
+    "configurationDefaults": {
+      "editor.bracketPairColorization.enabled": false,
+      "explorer.compactFolders": false,
+      "workbench.colorTheme": "Dark Graphite",
+      "workbench.iconTheme": "goforge",
+      "window.density.layout": "default",
+      "workbench.experimental.modernUIEditorTabStyle": "pill",
+      "testing.resultsView.layout": "treeLeft",
+      "workbench.tree.indent": 16,
+      "workbench.navigationControl.enabled": false,
+      "editor.fontFamily": "JetBrains Mono, Menlo, monospace",
+      "editor.fontSize": 14,
+      "editor.lineHeight": 21,
+      "editor.minimap.enabled": false,
+      "terminal.integrated.fontFamily": "JetBrains Mono, Menlo, monospace",
+      "terminal.integrated.fontSize": 14,
+      "workbench.startupEditor": "none",
+      "workbench.editor.enablePreview": false,
+      "go.showWelcome": false,
+      "go.survey.prompt": false,
+      "telemetry.telemetryLevel": "off",
+      "workbench.enableExperiments": false,
+      "extensions.autoCheckUpdates": false,
+      "extensions.autoUpdate": false,
+      "go.toolsManagement.checkForUpdates": "off"
+    }
+  }
+}

@@ -30,7 +30,7 @@ for f in ['NOTICE.txt', 'ThirdPartyNotices.txt', 'PRIVACY.md', 'LICENSE.txt', 'J
           'extensions/golang.go/LICENSE.txt', 'licenses/Go.txt', 'licenses/pprof.txt', 'licenses/telemetry.txt']:
     require((app/f).stat().st_size > 100, 'Missing notice: '+f)
 for executable in [bundle/'MacOS/goforge',bundle/'MacOS/bun',app/'extensions/golang.go/bin/vscgo']:
-    subprocess.run(['lipo', '-verify_arch', 'arm64', str(executable)], check=True)
+    subprocess.run(['lipo', str(executable), '-verify_arch', 'arm64'], check=True)
     require(str(Path.home()).encode()+b'/' not in executable.read_bytes(), 'Build home found in '+executable.name)
 for f in app.rglob('*'):
     if f.is_symlink():

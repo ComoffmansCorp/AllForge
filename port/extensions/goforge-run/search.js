@@ -105,8 +105,8 @@ async function search(vscode, options, run, initial, scopes) {
   if (initial===undefined && editor && !editor.selection.isEmpty && editor.selection.isSingleLine) {
     initial=editor.document.getText(editor.selection).slice(0,200);
   }
-  picker.title='GoForge Search';
-  picker.placeholder='Search project files, Go symbols and code…';
+  picker.title='Поиск AllForge';
+  picker.placeholder='Поиск файлов, символов и кода…';
   if (typeof initial==='string') picker.value=initial;
   attachPreview(vscode,picker);
   picker.matchOnDetail=true;
@@ -115,22 +115,25 @@ async function search(vscode, options, run, initial, scopes) {
   const active=new Set(workspace.textDocuments.map(doc=>doc.uri.toString()));
   let timer, request, closed=false, generation=0, files=[], configs=[], limited=false;
   const actions=[
-    ['Run Configurations','goforge.run.manage','terminal'],
-    ['Switch Project','goforge.projects.pick','folder-opened'],
-    ['Keyboard Shortcuts Guide','goforge.shortcuts','keyboard'],
-    ['Color Theme','workbench.action.selectTheme','color-mode'],
+    ['Конфигурации запуска','goforge.run.manage','terminal'],
+    ['Сменить проект','goforge.projects.pick','folder-opened'],
+    ['Справочник сочетаний клавиш','goforge.shortcuts','keyboard'],
+    ['Цветовая тема','workbench.action.selectTheme','color-mode'],
+    ['Открыть агентов','allforge.agents','hubot'],
+    ['Выбрать язык проекта','allforge.languages.select','globe'],
+    ['Установить расширения для языка проекта','allforge.languages.install','extensions'],
     ...(workspace.isTrusted && workspace.workspaceFolders?.length && workspace.getConfiguration('goforge.live').get('enabled',true)?[
-      ['Switch Session','goforge.live.sessions','multiple-windows'],
-      ['Live Changes','workbench.view.extension.goforge-live','pulse'],
-      ['Watch Another Service','goforge.live.addService','add']
+      ['Сменить сессию','goforge.live.sessions','multiple-windows'],
+      ['Изменения','workbench.view.extension.goforge-live','pulse'],
+      ['Следить за другим сервисом','goforge.live.addService','add']
     ]:[]),
-    ['Data Sources and Drivers','goforge.database.open','database'],
-    ['New Go Module','goforge.newModule','add'],
-    ['Search in Files','workbench.action.findInFiles','search'],
-    ['Command Palette','workbench.action.showCommands','list-unordered'],
-    ['Open Recent','workbench.action.openRecent','history']
+    ['Источники данных и драйверы','goforge.database.open','database'],
+    ['Новый модуль Go','goforge.newModule','add'],
+    ['Поиск в файлах','workbench.action.findInFiles','search'],
+    ['Палитра команд','workbench.action.showCommands','list-unordered'],
+    ['Недавние проекты','workbench.action.openRecent','history']
   ].filter(([_,id])=>id!=='goforge.run.manage'||workspace.workspaceFolders?.length)
-    .map(([label,action,icon])=>({label,action,icon,detail:'Action'}));
+    .map(([label,action,icon])=>({label,action,icon,detail:'Действие'}));
   const known=new Set(actions.map(item=>item.action));
   for (const {action,label,shortcut} of context.actions) {
     if (known.has(action) || action==='goforge.search') continue;
@@ -138,8 +141,8 @@ async function search(vscode, options, run, initial, scopes) {
     actions.push({action,label,icon:'list-unordered',description:shortcut||'',detail:'IDE action'});
   }
   const fileRow=uri=>({label:path.basename(uri.fsPath),detail:workspace.asRelativePath(uri),uri,icon:/_test\.go$/.test(uri.fsPath)?'beaker':'file-code'});
-  const moreFiles=q=>({label:'Find more files…',detail:q,icon:'files',action:'workbench.action.quickOpen',args:[q]});
-  const moreText=q=>({label:'Show all text matches…',detail:q,icon:'search',action:'workbench.action.findInFiles',args:[{query:q,triggerSearch:true}]});
+  const moreFiles=q=>({label:'Найти ещё файлы…',detail:q,icon:'files',action:'workbench.action.quickOpen',args:[q]});
+  const moreText=q=>({label:'Показать все совпадения…',detail:q,icon:'search',action:'workbench.action.findInFiles',args:[{query:q,triggerSearch:true}]});
   const recent=context.recent.map(file=>fileRow(vscode.Uri.file(file)));
   files=recent;
   let pending=true;
@@ -175,7 +178,7 @@ async function search(vscode, options, run, initial, scopes) {
       }
       if (limited && include('files')) rows.push(moreFiles(q));
       if (doText && !busy && (textRows.length || !rows.length) && !rows.some(r=>r.action==='workbench.action.findInFiles')) rows.push(moreText(q));
-      if (mode==='actions' && q && actionRows.length>=60) rows.push({label:'More actions…',action:'workbench.action.quickOpen',args:['>'+q],icon:'list-unordered'});
+      if (mode==='actions' && q && actionRows.length>=60) rows.push({label:'Другие действия…',action:'workbench.action.quickOpen',args:['>'+q],icon:'list-unordered'});
       // Commands are never constructed from what the user typed.
       const previous=picker.activeItems[0];
       const index=previous && picker.items.indexOf(previous);
@@ -195,7 +198,7 @@ async function search(vscode, options, run, initial, scopes) {
       const outcomes=await Promise.allSettled(jobs);
       if (token.isCancellationRequested) return;
       if (outcomes.some(item=>item.status==='rejected')) {
-        if (doSymbols&&!symbolRows.length) symbolRows=[{label:'Search workspace symbols…',action:'workbench.action.quickOpen',args:['#'+q],icon:'symbol-method'}];
+        if (doSymbols&&!symbolRows.length) symbolRows=[{label:'Поиск символов в проекте…',action:'workbench.action.quickOpen',args:['#'+q],icon:'symbol-method'}];
         if (doText&&!textRows.length) textRows=[moreText(q)];
       }
       publish(false);

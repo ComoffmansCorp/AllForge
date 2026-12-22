@@ -1,6 +1,6 @@
-# Modified for GoForge.
+# Modified for AllForge.
 name: Report a bug
-description: Help reproduce a GoForge issue on macOS
+description: Help reproduce an AllForge issue on macOS
 body:
   - type: markdown
     attributes:
@@ -8,8 +8,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: GoForge version and macOS version
-      placeholder: 0.3.0, macOS 26, Apple silicon
+      label: AllForge version and macOS version
+      placeholder: 0.4.0, macOS 26, Apple silicon
     validations:
       required: true
   - type: textarea

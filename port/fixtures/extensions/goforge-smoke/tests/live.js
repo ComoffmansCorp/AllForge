@@ -157,5 +157,5 @@ exports.run=async()=>{
   assert.ok(shortcut);
   console.log('ok color theme picker shortcut',shortcut.keys);
   await commands.executeCommand('goforge.shortcuts');
-  await until(()=>window.tabGroups.all.some(group=>group.tabs.some(t=>t.label==='Keyboard Shortcuts')),'shortcut page opened');
+  await until(()=>window.tabGroups.all.some(group=>group.tabs.some(t=>t.label==='Сочетания клавиш')),'shortcut page opened');
 };

@@ -25,8 +25,8 @@ for scale in 1...2 {
     NSRect(x: 0, y: 0, width: 640, height: 360).fill()
     color(0x1B2126).setFill()
     NSRect(x: 0, y: 267, width: 640, height: 93).fill()
-    label("GoForge", 302, 26, .semibold, 0xE2FAF8)
-    label("Drag GoForge to Applications", 268, 14, .medium, 0xA6CBCC)
+    label("AllForge", 302, 26, .semibold, 0xE2FAF8)
+    label("Перетащите AllForge в «Программы»", 268, 14, .medium, 0xA6CBCC)
     for center in [156, 484] {
         color(0xFFFFFF).setFill()
         NSBezierPath(ovalIn: NSRect(x: center - 70, y: 109, width: 140, height: 140)).fill()

@@ -21,11 +21,11 @@ test('preferred theme remains Graphite, with light and dark file icon associatio
     expect(existsSync(join(root,icons.iconDefinitions[id].iconPath))).toBe(true);
   for(const key of Object.keys(icons.fileExtensions))expect(icons.light.fileExtensions[key]).toBe(icons.fileExtensions[key]+'-light');
 });
-for(const {id,path,uiTheme} of manifest.themes) test('readable workbench and Go syntax in '+id,()=>{
+for(const {id,label,path,uiTheme} of manifest.themes) test('readable workbench and Go syntax in '+id,()=>{
   const doc=read(path);
   const c=doc.colors;
   expect(doc.type).toBe(uiTheme==='vs'?'light':'dark');
-  expect(doc.name).toBe(id);
+  expect(doc.name).toBe(label);
   for(const [text,surface] of [
     ['editor.foreground','editor.background'],['descriptionForeground','sideBar.background'],
     ['textLink.foreground','sideBar.background'],['quickInputList.focusForeground','quickInputList.focusBackground'],

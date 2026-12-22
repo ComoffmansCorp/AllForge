@@ -1,4 +1,4 @@
-//! GoForge's compact macOS workbench. Commands, launch state, focus traversal,
+//! AllForge's compact macOS workbench. Commands, launch state, focus traversal,
 //! terminal sessions and movable panels remain owned by the RSCode workbench.
 use super::*;
 use crate::debug::session::State;
@@ -37,8 +37,8 @@ impl Workbench {
         }
         entries.push(Entry::Item(Item {
             handle: choices.len() as i64,
-            label: "Run Configurations…".into(),
-            description: Some("Terminal commands".into()),
+            label: "Конфигурации запуска…".into(),
+            description: Some("Команды терминала".into()),
             ..Item::default()
         }));
         entries.push(Entry::Item(Item {
@@ -46,7 +46,7 @@ impl Workbench {
             label: "Edit Debug Configurations…".into(),
             ..Item::default()
         }));
-        let picked = self.debug_pick("Select a Run Configuration", entries, window, cx);
+        let picked = self.debug_pick("Выберите конфигурацию запуска", entries, window, cx);
         cx.spawn_in(window, async move |this, cx| {
             let Ok(Some(value)) = picked.await else {
                 return;
@@ -81,20 +81,21 @@ impl Workbench {
         self.forget_action_bar_items(bar);
         let fg = self.foreground_or("titleBar.activeForeground");
         let muted = self.foreground_or("descriptionForeground");
-        let accent = self.foreground_or("textLink.foreground");
+        let accent = self.forge_accent();
         let border = self.color("surface.border");
         let hover = self.color("toolbar.hoverBackground");
         let project = self.workspace().map(Workspace::label).unwrap_or_default();
+        let agents = self.agents_visible();
         let mut controls = div().flex().items_center().gap(px(4.));
-        if self.folder.is_some() && width >= 680. {
-            let selected = self
-                .selected_launch()
-                .1
-                .unwrap_or_else(|| "Configurations".to_owned());
+        let launch = self.selected_launch().1;
+        if !agents
+            && width >= 950.
+            && let Some(selected) = launch.as_ref()
+        {
             let picker = div()
                 .id(SELECT)
                 .role(gpui::Role::Button)
-                .aria_label("Select Run Configuration")
+                .aria_label("Выбрать конфигурацию запуска")
                 .flex()
                 .items_center()
                 .pl(px(9.))
@@ -108,7 +109,7 @@ impl Workbench {
                 .cursor_pointer()
                 .hover(move |d| d.bg(hover))
                 .child(self.icon("play-circle", 15., 15., muted))
-                .child(div().min_w_0().flex_1().truncate().child(selected))
+                .child(div().min_w_0().flex_1().truncate().child(selected.clone()))
                 .child(self.icon("chevron-down", 14., 14., muted))
                 .on_click(
                     cx.listener(|workbench, _, window, cx| workbench.choose_launch(window, cx)),
@@ -119,49 +120,43 @@ impl Workbench {
         for (icon, label, command, color, visible) in [
             (
                 "play",
-                "Run Without Debugging",
+                "Запустить без отладки",
                 "workbench.action.debug.run",
                 self.foreground_or("testing.iconPassed"),
-                self.folder.is_some(),
+                !agents && self.folder.is_some() && launch.is_some(),
             ),
             (
                 "debug-stop",
-                "Stop",
+                "Остановить",
                 "workbench.action.debug.stop",
                 self.foreground_or("debugIcon.stopForeground"),
                 running,
             ),
             (
                 "terminal",
-                "Run Configurations",
+                "Конфигурации запуска",
                 "goforge.run.manage",
                 muted,
-                self.folder.is_some() && width >= 900.,
+                !agents && self.folder.is_some() && launch.is_none(),
             ),
-            (
-                "search",
-                "GoForge Search",
-                "goforge.search",
-                fg,
-                width < 1100.,
-            ),
+            ("search", "Поиск AllForge", "goforge.search", fg, !agents),
             (
                 "layout-panel",
-                "Toggle Bottom Panel",
+                "Нижняя панель",
                 "workbench.action.togglePanel",
                 muted,
-                width >= 760.,
+                !agents && width >= 760.,
             ),
             (
                 "layout-sidebar-right",
-                "Toggle Tools",
+                "Инструменты",
                 "workbench.action.toggleAuxiliaryBar",
                 muted,
-                width >= 760.,
+                !agents && width >= 760.,
             ),
             (
                 "settings-gear",
-                "Settings",
+                "Настройки",
                 "workbench.action.openSettings",
                 fg,
                 !self.is_part_visible(layout::Part::ActivityBar),
@@ -199,96 +194,91 @@ impl Workbench {
                     .flex_shrink_0()
                     .text_color(accent),
             )
-            .when(width >= 675., |d| {
+            .when(width >= 630., |d| {
                 d.child(
                     div()
                         .text_size(px(14.))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(fg)
-                        .child("GoForge"),
+                        .id("allforge.languages.select")
+                        .role(gpui::Role::Button)
+                        .aria_label("Выбрать язык проекта")
+                        .cursor_pointer()
+                        .hover(move |d| d.text_color(accent))
+                        .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                        .on_click(cx.listener(|wb, _, window, cx| {
+                            wb.execute_command("allforge.languages.select", Vec::new(), window, cx);
+                        }))
+                        .child(self.forge_brand()),
                 )
             });
-        if width >= 735. && !project.is_empty() {
-            identity = identity.child(div().mx(px(5.)).w(px(1.)).h(px(17.)).bg(border));
-            let branch = self
-                .status_entries
-                .iter()
-                .filter(|e| e.entry_id == "status.scm.0" && e.text.starts_with("$(git-branch"))
-                .find_map(|e| e.text.split_once(')').map(|(_, text)| text))
-                .map(str::trim);
-            for (icon, text, cmd) in [
-                ("folder-opened", project.as_str(), "goforge.projects.pick"),
-                ("git-branch", branch.unwrap_or(""), "git.checkout"),
-            ] {
-                if text.is_empty() || (icon == "git-branch" && width < 1300.) {
-                    continue;
-                }
-                let selector = div()
-                    .id(cmd)
-                    .role(gpui::Role::Button)
-                    .aria_label(text.to_owned())
-                    .flex()
-                    .min_w_0()
-                    .items_center()
-                    .max_w(px(if width > 1400. { 175. } else { 138. }))
-                    .px(px(6.))
-                    .gap(px(6.))
-                    .h(px(29.))
-                    .cursor_pointer()
-                    .rounded(px(9.))
-                    .text_size(px(13.))
-                    .text_color(fg)
-                    .hover(move |d| d.bg(hover))
-                    .when(icon == "git-branch", |d| {
-                        d.child(self.icon(icon, 16., 15., muted))
-                    })
-                    .child(div().min_w_0().truncate().child(text.to_owned()))
-                    .child(self.icon("chevron-down", 14., 13., muted))
-                    .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                    .on_click(cx.listener(move |wb, _, window, cx| {
-                        wb.execute_command(cmd, Vec::new(), window, cx);
-                    }));
-                identity = identity.child(self.action_bar_item(center, cmd, selector, cx));
-            }
-        }
-        if width >= 1100. {
-            let search = div()
-                .id("goforge.search")
+        if width >= 845. && !project.is_empty() {
+            let cmd = "goforge.projects.pick";
+            let selector = div()
+                .id(cmd)
                 .role(gpui::Role::Button)
-                .aria_label("Search Everywhere")
+                .aria_label(project.clone())
                 .flex()
                 .min_w_0()
-                .flex_1()
-                .max_w(px(358.))
-                .h(px(29.))
                 .items_center()
-                .gap(px(9.))
-                .px(px(12.))
-                .rounded(px(8.))
-                .bg(self.color("input.background"))
+                .max_w(px(220.))
+                .px(px(5.))
+                .gap(px(6.))
+                .h(px(28.))
                 .cursor_pointer()
+                .rounded(px(6.))
+                .text_size(px(13.))
+                .text_color(muted)
                 .hover(move |d| d.bg(hover))
-                .child(self.icon("search", 16., 15., muted))
-                .child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .truncate()
-                        .text_size(px(13.))
-                        .text_color(muted)
-                        .child("Search everywhere"),
-                )
-                .child(div().text_size(px(12.)).text_color(muted).child("⇧ ⇧"))
+                .child(div().min_w_0().truncate().child(project))
+                .child(self.icon("chevron-down", 14., 13., muted))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-                .on_click(cx.listener(|wb, _, window, cx| {
-                    wb.execute_command("goforge.search", Vec::new(), window, cx);
+                .on_click(cx.listener(move |wb, _, window, cx| {
+                    wb.execute_command(cmd, Vec::new(), window, cx);
                 }));
             identity = identity
-                .child(div().flex_grow(0.25))
-                .child(self.action_bar_item(center, "goforge.search", search, cx))
-                .child(div().flex_grow(0.25));
+                .child(div().mx(px(3.)).w(px(1.)).h(px(15.)).bg(border))
+                .child(self.action_bar_item(center, cmd, selector, cx));
         }
         let identity = self.action_bar(center, false, identity, cx);
+        let mut modes = div()
+            .flex()
+            .flex_none()
+            .items_center()
+            .p(px(2.))
+            .rounded(px(8.))
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation());
+        for (label, cmd, active) in [
+            ("Код", "allforge.ide", !agents),
+            ("Агенты", "allforge.agents", agents),
+        ] {
+            let button = div()
+                .id(cmd)
+                .role(gpui::Role::Button)
+                .aria_label(label)
+                .px(px(if width >= 835. { 9. } else { 5. }))
+                .py(px(4.))
+                .rounded(px(6.))
+                .text_size(px(12.))
+                .font_weight(FontWeight::MEDIUM)
+                .text_color(if active { accent } else { muted })
+                .child(label)
+                .when(active, |b| {
+                    b.bg(crate::theme::color_mix(
+                        accent,
+                        0.12,
+                        self.color("input.background"),
+                    ))
+                })
+                .when(!active, |b| {
+                    b.cursor_pointer()
+                        .hover(move |d| d.bg(hover))
+                        .on_click(cx.listener(move |wb, _, window, cx| {
+                            wb.execute_command(cmd, Vec::new(), window, cx);
+                        }))
+                });
+            modes = modes.child(self.action_bar_item(center, cmd, button, cx));
+        }
         div()
             .debug_selector(|| "titlebar".into())
             .h(px(HEADER))
@@ -303,6 +293,7 @@ impl Workbench {
             } else {
                 "titleBar.inactiveBackground"
             }))
+            .child(modes)
             .child(identity)
             .child(
                 div()
@@ -342,30 +333,45 @@ impl Workbench {
             .editors
             .active()
             .is_some_and(|e| e.document().language_id == "go");
+        let go = file
+            || self
+                .language_profile
+                .as_ref()
+                .is_some_and(|p| p.name == "Go");
         let choices = [
-            ("Switch Test File", "go.toggle.test.file", file),
-            ("Test Package", "go.test.package", file),
-            ("Toggle Coverage", "go.test.coverage", file),
-            ("Build Package", "go.build.package", file),
             (
-                "Run All Tests",
+                "Выбрать язык проекта…",
+                "allforge.languages.select",
+                true,
+            ),
+            (
+                "Установить расширения для языка…",
+                "allforge.languages.install",
+                self.language_profile.is_some(),
+            ),
+            ("Перейти между кодом и тестом", "go.toggle.test.file", file),
+            ("Проверить пакет", "go.test.package", file),
+            ("Покрытие кода", "go.test.coverage", file),
+            ("Собрать пакет", "go.build.package", file),
+            (
+                "Запустить все тесты",
                 "testing.runAll",
                 self.testing_container_shown(),
             ),
             (
-                "Run Configurations…",
+                "Конфигурации запуска…",
                 "goforge.run.manage",
                 self.folder.is_some(),
             ),
-            ("Run Task…", "workbench.action.tasks.runTask", true),
-            ("Project Symbols", "workbench.action.showAllSymbols", true),
+            ("Запустить задачу…", "workbench.action.tasks.runTask", true),
+            ("Символы проекта", "workbench.action.showAllSymbols", true),
             (
-                "Git Output",
+                "Вывод Git",
                 "git.showOutput",
                 self.commands.get("git.showOutput").is_some(),
             ),
-            ("Go Tools", "go.locate.tools", true),
-            ("New Go Module…", "goforge.newModule", true),
+            ("Инструменты Go", "go.locate.tools", go),
+            ("Новый модуль Go…", "goforge.newModule", go),
         ];
         let entries = choices
             .iter()
@@ -379,7 +385,12 @@ impl Workbench {
                 })
             })
             .collect();
-        let picked = self.debug_pick("Go · Project actions", entries, window, cx);
+        let picked = self.debug_pick(
+            &format!("{} · Действия", self.forge_brand()),
+            entries,
+            window,
+            cx,
+        );
         cx.spawn_in(window, async move |wb, cx| {
             let Ok(Some(value)) = picked.await else {
                 return;
@@ -406,17 +417,17 @@ impl Workbench {
             .pt(px(3.))
             .gap(px(7.));
         for (icon, title, command) in [
-            ("list-tree", "Structure", "workbench.action.gotoSymbol"),
-            ("database", "Database", "goforge.database.open"),
-            ("book", "Documentation", "editor.action.showHover"),
-            ("go", "Go actions", "goforge.goActions"),
-            ("debug-alt", "Debug", "workbench.view.debug"),
+            ("list-tree", "Структура", "workbench.action.gotoSymbol"),
+            ("database", "Базы данных", "goforge.database.open"),
+            ("book", "Документация", "editor.action.showHover"),
+            ("go", "Действия с проектом", "goforge.goActions"),
+            ("debug-alt", "Отладка", "workbench.view.debug"),
             (
                 "extensions-view-icon",
-                "Add-ons",
+                "Расширения",
                 "workbench.view.extensions",
             ),
-            ("keyboard", "Keyboard Shortcuts", "goforge.shortcuts"),
+            ("keyboard", "Сочетания клавиш", "goforge.shortcuts"),
         ] {
             if self.editors.active().is_none() && matches!(icon, "book" | "list-tree") {
                 continue;
@@ -451,9 +462,12 @@ impl Workbench {
                 .hover(move |d| d.bg(hover))
                 .map(|d| {
                     if icon == "go" {
-                        d.text_size(px(14.))
-                            .font_weight(FontWeight::BOLD)
-                            .child("Go")
+                        d.text_size(px(14.)).font_weight(FontWeight::BOLD).child(
+                            self.language_profile
+                                .as_ref()
+                                .map(|p| p.badge.clone())
+                                .unwrap_or_else(|| "⋯".into()),
+                        )
                     } else {
                         d.child(self.icon(icon, 20., 17., key))
                     }
@@ -485,9 +499,9 @@ impl Workbench {
         self.forget_action_bar_items(bar);
         let mut actions = div().flex().gap(px(8.));
         for (command, label) in [
-            ("testing.runAll", "Run All Tests"),
-            ("testing.coverageAll", "Run with Coverage"),
-            ("workbench.view.testing", "Test Explorer"),
+            ("testing.runAll", "Запустить все тесты"),
+            ("testing.coverageAll", "Запустить с покрытием"),
+            ("workbench.view.testing", "Тесты"),
         ] {
             let button = div()
                 .id(command)
@@ -528,7 +542,7 @@ impl Workbench {
         self.forget_action_bar_items(bar);
         let fg = self.foreground_or("editor.foreground");
         let muted = self.foreground_or("descriptionForeground");
-        let accent = self.foreground_or("textLink.foreground");
+        let accent = self.forge_accent();
         let hover = self.color("list.hoverBackground");
         let mut actions = div()
             .w_full()
@@ -542,20 +556,32 @@ impl Workbench {
             .bg(self.color("sideBar.background"));
         let project = self.workspace().map(Workspace::label);
         let first = if project.is_some() {
-            ("search", "Search Everywhere", "goforge.search")
+            ("search", "Поиск по проекту", "goforge.search")
         } else {
             (
                 "folder-opened",
-                "Open Go Project",
+                "Открыть проект",
                 "workbench.action.files.openFolder",
             )
         };
         for (icon, label, command) in [
             first,
-            ("new-folder", "New Go Module", "goforge.newModule"),
-            ("history", "Open Recent", "workbench.action.openRecent"),
-            ("database", "Data Sources", "goforge.database.open"),
-            ("keyboard", "Keyboard Shortcuts", "goforge.shortcuts"),
+            if self
+                .language_profile
+                .as_ref()
+                .is_some_and(|p| p.name != "Go")
+            {
+                (
+                    "symbol-class",
+                    "Язык проекта",
+                    "allforge.languages.select",
+                )
+            } else {
+                ("new-folder", "Новый модуль Go", "goforge.newModule")
+            },
+            ("history", "Недавние проекты", "workbench.action.openRecent"),
+            ("database", "Источники данных", "goforge.database.open"),
+            ("keyboard", "Сочетания клавиш", "goforge.shortcuts"),
         ] {
             let primary = command == first.2;
             let button = div()
@@ -602,7 +628,7 @@ impl Workbench {
                     .text_size(px(27.))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(fg)
-                    .child("GoForge"),
+                    .child(self.forge_brand()),
             )
             .child(
                 div()
@@ -611,7 +637,10 @@ impl Workbench {
                     .truncate()
                     .text_size(px(13.))
                     .text_color(muted)
-                    .child(project.unwrap_or_else(|| "Go development environment".to_owned())),
+                    .child(
+                        project
+                            .unwrap_or_else(|| "Откройте папку для определения языка".to_owned()),
+                    ),
             )
             .child(self.action_bar(bar, true, actions, cx))
     }
@@ -715,20 +744,20 @@ impl Workbench {
         let failed = run.count(Failed) + run.count(Errored);
         let skipped = run.count(Skipped);
         let (icon, label, key) = if run.completed_at.is_none() {
-            ("sync", "Running tests", "textLink.foreground")
+            ("sync", "Идёт проверка", "textLink.foreground")
         } else if failed > 0 {
-            ("error", "Tests failed", "testing.iconFailed")
+            ("error", "Есть ошибки", "testing.iconFailed")
         } else if run.count(Queued) + run.count(Running) > 0 {
-            ("circle-slash", "Run interrupted", "descriptionForeground")
+            ("circle-slash", "Запуск прерван", "descriptionForeground")
         } else if passed > 0 && skipped == 0 {
-            ("pass", "All tests passed", "testing.iconPassed")
+            ("pass", "Все тесты пройдены", "testing.iconPassed")
         } else {
-            ("circle-outline", "Test results", "descriptionForeground")
+            ("circle-outline", "Результаты тестов", "descriptionForeground")
         };
         let color = self.foreground_or(key);
-        let mut detail = format!("{passed} passed   ·   {failed} failed");
+        let mut detail = format!("Пройдено {passed}   ·   Ошибок {failed}");
         if skipped > 0 {
-            detail.push_str(&format!("   ·   {skipped} skipped"));
+            detail.push_str(&format!("   ·   Пропущено {skipped}"));
         }
         let mut row = div()
             .flex_none()

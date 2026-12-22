@@ -1,13 +1,13 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-export GOFORGE_APP="${APP:-$PWD/native/target/GoForge.app}"
+export GOFORGE_APP="${APP:-$PWD/native/target/AllForge.app}"
 dest="${DEST:-$PWD/dist}"
-test "$(basename "$GOFORGE_APP")" = GoForge.app
+test "$(basename "$GOFORGE_APP")" = AllForge.app
 codesign --verify --deep --strict "$GOFORGE_APP"
-version=$(plutil -extract GoForgeVersion raw "$GOFORGE_APP/Contents/Info.plist")
+version=$(plutil -extract AllForgeVersion raw "$GOFORGE_APP/Contents/Info.plist")
 test "$version" = "$(python3 -c 'import json;print(json.load(open("port/product.json"))["goforgeVersion"])')"
-file="GoForge-$version-macos-arm64.dmg"
+file="AllForge-$version-macos-arm64.dmg"
 mkdir -p "$dest"
 [[ ! -e "$dest/$file" && ! -e "$dest/$file.sha256" ]] || { echo "Refusing to overwrite release $version"; exit 1; }
 scratch=$(mktemp -d)
@@ -15,7 +15,7 @@ trap 'rm -rf "$scratch"' EXIT
 swiftc port/goforge/dmg-background.swift -o "$scratch/background"
 "$scratch/background" "$scratch" "$version"
 export GOFORGE_BACKGROUND="$scratch/install.png"
-python3 -m dmgbuild -s port/goforge/dmg-layout.py "GoForge $version" "$scratch/$file"
+python3 -m dmgbuild -s port/goforge/dmg-layout.py "AllForge $version" "$scratch/$file"
 hdiutil verify "$scratch/$file"
 mv "$scratch/$file" "$dest/$file"
 (cd "$dest" && shasum -a 256 "$file" > "$file.sha256" && shasum -a 256 -c "$file.sha256")

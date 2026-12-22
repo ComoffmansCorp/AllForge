@@ -8,6 +8,7 @@ pub mod accessible_view;
 pub mod new_file;
 mod action_bar;
 mod goforge;
+mod goforge_languages;
 mod goforge_live;
 mod actions;
 mod part_navigation;
@@ -539,6 +540,7 @@ pub struct Workbench {
     drag_scrolling: Option<drag_scrolling::DragScrolling>,
     smooth_scrolling: Option<smooth_scrolling::SmoothScrolling>,
     pub quick_inputs: quick_input_view::QuickInputs,
+    language_profile: Option<goforge_languages::Identity>,
     live_changes: goforge_live::LiveChanges,
     pub quick_access: quick_access::QuickAccess,
     pub explorer: explorer_actions::ExplorerState,
@@ -964,6 +966,7 @@ impl Workbench {
             drag_scrolling: None,
             smooth_scrolling: None,
             quick_inputs: quick_input_view::QuickInputs::new(cx),
+            language_profile: None,
             live_changes: Default::default(),
             quick_access: quick_access::QuickAccess::default(),
             explorer: explorer_actions::ExplorerState::new(cx),
@@ -1097,6 +1100,7 @@ impl Workbench {
         workbench.register_activity_bar_context_menu_commands();
         workbench.register_quick_input_commands();
         workbench.register_live_changes();
+        workbench.register_languages();
         workbench.register_quick_access_commands();
         workbench.register_theme_commands();
         workbench.register_editor_status_commands();
@@ -1740,6 +1744,7 @@ impl Workbench {
         let parts: Vec<_> = [active_editor, root_name].into_iter().filter(|part| !part.is_empty()).collect();
         let title = match parts.is_empty() {
             true => crate::product::name_long().to_string(),
+            false if self.language_profile.is_some() => format!("{} — {}", parts.join(" — "), self.forge_brand()),
             false => parts.join(" \u{2014} "),
         };
         self.title_decorated(title)
@@ -1805,9 +1810,9 @@ impl Workbench {
                 "workbench.view.extension.goforge-live" | "workbench.view.extension.goforge-projects"));
             let command = "workbench.action.openView";
             let more = self.icon("ellipsis", 36., 18., self.foreground_or("icon.foreground"))
-                .id(command).role(gpui::Role::Button).aria_label("More Views").cursor_pointer().rounded(px(7.))
+                .id(command).role(gpui::Role::Button).aria_label("Другие панели").cursor_pointer().rounded(px(7.))
                 .hover(|button| button.bg(self.color("toolbar.hoverBackground")))
-                .child(self.action_hover("More Views", command, hover))
+                .child(self.action_hover("Другие панели", command, hover))
                 .on_click(cx.listener(move |wb, _, window, cx| { wb.execute_command(command, Vec::new(), window, cx); }));
             items.push((command, self.action_bar_item("activity", command, more, cx)));
         }
@@ -1892,7 +1897,7 @@ impl Workbench {
     /// hides it and outlines the item in contrastActiveBorder instead (menuActivityBar.css `.hc-black, .hc-light`).
     fn active_view_icon(&self, name: &str) -> Div {
         if self.forge_layout() && !self.theme.kind.is_high_contrast() {
-            let color = self.color("activityBar.foreground");
+            let color = if self.language_profile.is_some() { self.forge_accent() } else { self.color("activityBar.foreground") };
             return div().relative()
                 .child(div().absolute().top(px(1.)).left(px(1.)).size(px(34.)).rounded(px(8.)).bg(self.color("list.inactiveSelectionBackground")))
                 .child(self.icon(if name == "explorer-view-icon" { "folder" } else { name }, 36., 18., color));
@@ -2272,7 +2277,7 @@ impl Workbench {
         if self.explorer_panes.view.as_ref().is_some_and(|view| view.ids().contains(&view_panes::OPEN_EDITORS_VIEW)) {
             panes.push(self.open_editors_pane(window, cx));
         }
-        self.view_pane_container(view_panes::PaneContainer::Explorer, if self.forge_layout() { "Project" } else { "Explorer" }, panes, window, cx)
+        self.view_pane_container(view_panes::PaneContainer::Explorer, if self.forge_layout() { "Проект" } else { "Explorer" }, panes, window, cx)
     }
 
     fn side_bar_frame(&self) -> Div {

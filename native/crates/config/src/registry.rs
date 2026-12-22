@@ -177,7 +177,7 @@ impl Registry {
             "enum": ["latest", "pre-release"],
             "default": channel,
             "scope": 1,
-            "description": "Configure which releases you receive updates from. GoForge local builds have no update feed.",
+            "description": "Configure which releases you receive updates from. AllForge local builds have no update feed.",
             "enumDescriptions": ["Receive only releases that are not marked as pre-release.", "Receive pre-releases too, and any newer release."],
             "tags": ["usesOnlineServices"],
             "section": { "id": "update", "title": "Update", "order": 15 },

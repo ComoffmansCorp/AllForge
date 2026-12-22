@@ -47,7 +47,7 @@ async function testTerminal(root) {
   const path = require('node:path');
   const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'goforge-terminal-'));
   const output = path.join(dir,'result');
-  const term = vscode.window.createTerminal({name:'GoForge smoke',cwd:root.fsPath,
+  const term = vscode.window.createTerminal({name:'AllForge smoke',cwd:root.fsPath,
     shellPath:'/bin/sh',shellArgs:[],env:{GOFORGE_RESULT:output,GOPROXY:'off',GOTOOLCHAIN:'local'}});
   try {
     term.show();

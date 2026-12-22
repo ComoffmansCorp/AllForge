@@ -1,15 +1,16 @@
 {
-	"goforgeNotice": "Modified by GoForge contributors. See NOTICE.txt.",
+	"goforgeNotice": "Modified by AllForge contributors. See NOTICE.txt.",
 	"enableTelemetry": false,
-	"goforgeBuild": 3,
-	"nameShort": "GoForge",
-	"nameLong": "GoForge",
-	"applicationName": "goforge",
+	"goforgeBuild": 4,
+	"allforgeLocale": "ru",
+	"nameShort": "AllForge",
+	"nameLong": "AllForge",
+	"applicationName": "allforge",
 	"dataFolderName": ".goforge",
 	"darwinBundleIdentifier": "dev.goforge.ide",
 	"linuxDesktopName": "dev.goforge.ide",
-	"linuxIconName": "goforge",
-	"urlProtocol": "goforge",
+	"linuxIconName": "allforge",
+	"urlProtocol": "allforge",
 	"updateUrl": null,
 	"releaseNotesUrl": null,
 	"release": 1,
@@ -454,9 +455,9 @@
 			]
 		}
 	],
-	"reportIssueUrl": "https://github.com/ComoffmansCorp/GoForge/issues/new/choose",
+	"reportIssueUrl": "https://github.com/ComoffmansCorp/AllForge/issues/new/choose",
 	"sharedDataFolderName": ".goforge-shared",
-	"goforgeVersion": "0.3.0",
+	"goforgeVersion": "0.4.0",
 	"licenseName": "Apache-2.0",
 	"licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0"
 }

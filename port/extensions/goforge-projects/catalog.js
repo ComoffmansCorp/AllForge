@@ -27,8 +27,8 @@ function touch(items,rawPath,pin=false){
 }
 function sections(items){
   return [
-    {group:'Pinned',items:items.filter(p=>p.pinned).sort((a,b)=>label(a).localeCompare(label(b)))},
-    {group:'Recent',items:items.filter(p=>!p.pinned)}
+    {group:'Закреплённые',items:items.filter(p=>p.pinned).sort((a,b)=>label(a).localeCompare(label(b)))},
+    {group:'Недавние',items:items.filter(p=>!p.pinned)}
   ].filter(group=>group.items.length);
 }
 module.exports={catalog,touch,sections,canonical,label,parent};

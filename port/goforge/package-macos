@@ -3,14 +3,17 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 [[ "$(uname -sm)" == "Darwin arm64" ]] || { echo "Requires macOS arm64"; exit 1; }
-out=${OUT:-"$PWD/native/target/GoForge.app"}
+out=${OUT:-"$PWD/native/target/AllForge.app"}
 [[ "$out" == /*.app && ! -e "$out" ]] || { echo "Provide a new absolute OUT path ending in .app"; exit 1; }
 bin=${BINARY:-"$PWD/native/target/release/rscode"}
 test -x "$bin"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 archive=${RSCODE_ZIP:-"$tmp/RSCode.zip"}
-vsix=${GO_VSIX:-"$tmp/go.vsix"}
+vsix="${GO_VSIX:-$tmp/go.vsix}"
+ru="${RU_VSIX:-$tmp/ru.vsix}"
+[[ -f "$ru" ]] || curl -fLsS --retry 3 https://open-vsx.org/api/MS-CEINTL/vscode-language-pack-ru/1.148.0/file/MS-CEINTL.vscode-language-pack-ru-1.148.0.vsix -o "$ru"
+echo "f961ceac443284b149ced913701934ac93462b97091843212258196aa251de52  $ru" | shasum -a 256 -c -
 [[ -f "$archive" ]] || curl -fLsS --retry 3 https://github.com/rokartur/rscode/releases/download/v1.150.0.1/RSCode-1.150.0.1-darwin-arm64.zip -o "$archive"
 [[ -f "$vsix" ]] || curl -fLsS --retry 3 https://open-vsx.org/api/golang/Go/0.58.0/file/golang.Go-0.58.0.vsix -o "$vsix"
 echo "8239391aaea77ecfb0cc253ccd0550dd01cda748597ade7a27f38e7aa01b618b  $archive" | shasum -a 256 -c -
@@ -20,20 +23,26 @@ codesign --verify --deep --strict "$tmp/RSCode.app"
 bun port/goforge/design.ts --check
 bun port/tools/build-exthost
 src="$tmp/RSCode.app/Contents"
-dest="$tmp/GoForge.app/Contents"
+dest="$tmp/AllForge.app/Contents"
 res="$dest/Resources"
 app="$res/app"
 mkdir -p "$dest/MacOS" "$res"
-cp "$bin" "$dest/MacOS/goforge"
+cp "$bin" "$dest/MacOS/allforge"
 cp "$src/MacOS/bun" "$dest/MacOS/"
 cp "$src/PkgInfo" "$dest/"
-# Only ship development tooling for Go. Keep the editor services, configuration
-# grammars and templates routinely used alongside Go services.
+# Ship local grammars and language services from the verified runtime.
 mkdir -p "$app/extensions"
+unzip -q "$ru" 'extension/*' -d "$tmp/ru"
+cp port/goforge/licenses/vscode-loc.md "$tmp/ru/extension/LICENSE.md"
+mv "$tmp/ru/extension" "$app/extensions/ms-ceintl.vscode-language-pack-ru"
 for entry in "$src/Resources/app/"*; do
   [[ "${entry##*/}" == extensions ]] || cp -R "$entry" "$app/"
 done
-for ext in node_modules go git git-base github merge-conflict references-view search-result \
+for ext in node_modules bat clojure coffeescript cpp csharp css-language-features dart fsharp \
+  groovy handlebars hlsl html-language-features java javascript julia latex less lua npm \
+  objective-c perl php php-language-features powershell pug python r razor restructuredtext \
+  ruby rust scss shaderlab swift typescript-basics typescript-language-features vb \
+  go git git-base github merge-conflict references-view search-result \
   diff log terminal-suggest debug-server-ready debug-auto-launch configuration-editing \
   json json-language-features sql yaml xml dotenv make shellscript docker ini \
   markdown-basics markdown-language-features markdown-math html css emmet \
@@ -46,6 +55,7 @@ cp out-exthost/bootstrap-exthost.js "$app/out-exthost/"
 for extension in port/extensions/goforge-*; do
   cp -R "$extension" "$app/extensions/"
 done
+port/goforge/terminal-assets "$app/extensions/goforge-agents/vendor"
 cp LICENSE.txt NOTICE.txt "$app/"
 cp -R port/goforge/licenses "$app/licenses"
 cp PRIVACY.md "$app/"
@@ -63,22 +73,22 @@ else
 fi
 # The product version presented to extensions must remain that of VS Code.
 PRODUCT='{}' PRERELEASE=0 VERSION=1.150.0 bun -e 'import {buildProduct} from "./port/tools/app-files.ts"; console.log(JSON.stringify(await buildProduct(),null,2))' >"$app/product.json"
-sed -e 's/@@APPNAME@@/goforge/g' -e 's/@@NAME@@/goforge/g' upstream/resources/darwin/bin/code.sh >"$app/bin/code"
+sed -e 's/@@APPNAME@@/allforge/g' -e 's/@@NAME@@/allforge/g' upstream/resources/darwin/bin/code.sh >"$app/bin/code"
 chmod +x "$app/bin/code"
 python3 - "$src/Info.plist" "$dest/Info.plist" "$app/product.json" <<'PY'
 import json, plistlib, re, sys
 with open(sys.argv[1],"rb") as f: info = plistlib.load(f)
 with open(sys.argv[3]) as f: p = json.load(f)
-assert not p.get('updateUrl') and p['nameShort']=='GoForge' and p['version']=='1.150.0'
+assert not p.get('updateUrl') and p['nameShort']=='AllForge' and p['version']=='1.150.0'
 assert re.fullmatch(r'\d+\.\d+\.\d+(-(beta|rc)\.[1-9]\d*)?', p['goforgeVersion'])
 assert type(p['goforgeBuild']) is int and p['goforgeBuild'] > 0
 info.pop('CFBundleIconName',None)
 info.update(CFBundleName=p['nameShort'], CFBundleDisplayName=p['nameLong'],
   CFBundleExecutable=p['applicationName'], CFBundleIdentifier=p['darwinBundleIdentifier'],
   CFBundleVersion=str(p['goforgeBuild']), CFBundleShortVersionString=p['goforgeVersion'].split('-')[0],
-  GoForgeVersion=p['goforgeVersion'], CFBundleGetInfoString='GoForge '+p['goforgeVersion'],
+  AllForgeVersion=p['goforgeVersion'], CFBundleGetInfoString='AllForge '+p['goforgeVersion'],
   CFBundleURLTypes=[dict(CFBundleURLName=p['nameShort'],CFBundleURLSchemes=[p['urlProtocol']])],
-  NSHumanReadableCopyright='© 2026 GoForge contributors. Licenses and credits in Contents/Resources/app/NOTICE.txt.')
+  NSHumanReadableCopyright='© 2026 AllForge contributors. Licenses and credits in Contents/Resources/app/NOTICE.txt.')
 with open(sys.argv[2],"wb") as f: plistlib.dump(info,f)
 PY
 mkdir "$tmp/AppIcon.iconset"
@@ -90,8 +100,8 @@ for size in 16 32 128 256 512; do
 done
 iconutil --convert icns -o "$res/AppIcon.icns" "$tmp/AppIcon.iconset"
 codesign -f -s - "$app/extensions/golang.go/bin/vscgo"
-codesign -f -s - "$tmp/GoForge.app"
-codesign --verify --strict --deep "$tmp/GoForge.app"
+codesign -f -s - "$tmp/AllForge.app"
+codesign --verify --strict --deep "$tmp/AllForge.app"
 mkdir -p "$(dirname "$out")"
-mv "$tmp/GoForge.app" "$out"
+mv "$tmp/AllForge.app" "$out"
 echo "Built $out"

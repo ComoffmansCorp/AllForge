@@ -1,12 +1,16 @@
-# Roadmap
+# AllForge roadmap
 
-The milestones describe goals. Feedback and test results determine the order and scope.
+## Available in 0.4.0
 
-| Milestone | Focus | Ready when |
-| --- | --- | --- |
-| **0.3.0 · Released** | Go service workflows | Switch services, watch edits across modules, inspect data sources and run commands independently. |
-| **0.3.x** | Reliability | Validate Delve breakpoints, Go test results, multi-root navigation, MySQL and clean installs on more macOS versions. |
-| **0.4** | External tools | Make it easy to compare changes across worktrees. Associate an agent with a task only when a user or an explicit integration provides the association. |
-| **1.0** | Distribution | Measure startup and memory on large projects. Validate Developer ID signing, notarization, upgrade and rollback. |
+- Code and Agents in one window, interactive shells, task dependencies and Git review.
+- Language detection, per-folder overrides, optional extension installation and a Russian interface.
+- Search, project switching, run configurations, service monitoring and database checks.
 
-[Suggest a feature](https://github.com/ComoffmansCorp/GoForge/issues/new/choose) · [Changes](CHANGELOG.md) · [Architecture](docs/ARCHITECTURE.md)
+## Next priorities
+
+1. Test agent CLIs across more versions and improve recovery after a failed task or a restart.
+2. Expand language server and debugging coverage, including Delve and mixed-language workspaces.
+3. Improve worktree cleanup, large diff navigation and the review workflow.
+4. Evaluate Developer ID signing, notarization and an update channel.
+
+These are priorities without committed dates. [Suggest a workflow](https://github.com/ComoffmansCorp/AllForge/issues/new/choose).

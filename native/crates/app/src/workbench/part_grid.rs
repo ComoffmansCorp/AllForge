@@ -500,13 +500,12 @@ impl Workbench {
         self.initially_hidden(part, f32::MAX, f32::MAX)
     }
 
-    fn initially_hidden(&self, part: Part, width: f32, height: f32) -> bool {
+    fn initially_hidden(&self, part: Part, _width: f32, _height: f32) -> bool {
         let stored = self.workspace_storage.lock().unwrap().get(&format!("{STORAGE_PREFIX}{}", hidden_key(part))).map(|value| value == "true");
         stored.unwrap_or(match part {
             Part::SideBar => self.folder.is_none(),
             Part::ActivityBar | Part::Editor => false,
-            Part::Panel => height < 540. || !self.forge_layout() || self.folder.is_none(),
-            Part::AuxiliaryBar => width < 760. || !self.forge_layout() || self.folder.is_none(),
+            Part::Panel | Part::AuxiliaryBar => true,
         })
     }
 
@@ -561,6 +560,7 @@ impl Workbench {
         }
         let activity_bar_visible = self.is_part_visible(Part::ActivityBar);
         let compact = self.compact_density();
+        let agents = self.agents_visible() && self.forge_layout();
         let rail = self.forge_rail();
         let grid = self.part_grid.grid.as_mut().expect("laid out above");
         grid.set_tool_rail(rail);
@@ -568,6 +568,17 @@ impl Workbench {
         grid.layout(width, height);
         grid.set_surroundings(Surroundings { above, below: status_bar_height, edge_snapping: window.is_fullscreen() });
         grid.set_visible(Part::ActivityBar, activity_bar_visible);
+        // Agents owns its own navigation. Leave the editor layout and its saved sash sizes intact.
+        if agents {
+            let terminal = self.panel_view_visible(super::terminal_view::TERMINAL_VIEW_ID);
+            let panel = if terminal { (height * 0.46).min(495.) } else { 0. };
+            let mut section = div().h(px(height)).flex_none().flex().flex_col().px(px(6.))
+                .child(div().h(px(height-panel)).flex().child(self.part_view(CachedPart::Grid(Part::Editor),cx)));
+            if terminal {
+                section = section.child(div().h(px(panel)).flex().child(self.part_view(CachedPart::Grid(Part::Panel),cx)));
+            }
+            return section;
+        }
         let arrangement = grid.arrangement();
         let parts = grid.bounds();
         let sashes = grid.sashes();

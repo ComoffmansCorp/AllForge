@@ -155,7 +155,7 @@ emit(extension+'files.json',{iconDefinitions:icons,
   fileExtensions:{go:'go',sql:'sql',yaml:'yaml',yml:'yaml',json:'json',jsonc:'json',proto:'proto'},
   fileNames:{dockerfile:'docker',makefile:'make','go.mod':'file','go.sum':'file'},
   languageIds:{go:'go',dockerfile:'docker',makefile:'make'}});
-const mark = '<path d="M32 6a20 20 0 1 0 12 23H32M24 24 43 5" fill="none" stroke="currentColor" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/>';
+const mark = '<path d="M5 40 22 7Q24 3 26 7L43 40M17 33 31 33" fill="none" stroke="currentColor" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/>';
 emit('../../native/crates/app/src/workbench/letterpress.svg','<!-- Modified by GoForge contributors. See NOTICE.txt for attribution. -->\n<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">'+mark+'</svg>');
 emit('goforge.svg','<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 60 60"><rect x="4" y="4" width="52" height="52" rx="12" fill="'+palette.editor+'"/><g transform="translate(11 11) scale(.8)">'+mark.replace('currentColor',palette.accent)+'</g></svg>');
 // Alternate Dock appearances retain the stock window.appIcon setting.

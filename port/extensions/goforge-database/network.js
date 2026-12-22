@@ -31,7 +31,7 @@ async function redis(c) {
       }
     } catch (e) {
       if(!/NOPERM|permission|unknown command/i.test(e.message)) throw e;
-      result.notice='Connected. SCAN is unavailable for this account.';
+      result.notice='Подключено. Для этой учётной записи недоступен SCAN.';
       return result;
     }
     result.keys=[...keys].slice(0,100).sort();

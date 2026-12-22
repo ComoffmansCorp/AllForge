@@ -41,7 +41,8 @@ pub fn serve_localization(method: &str, args: &[Value]) -> Result<Value, Value> 
     match method {
         "$fetchBuiltInBundleUri" => {
             let (Some(id), Some(language)) = (args.first().and_then(Value::as_str), args.get(1).and_then(Value::as_str)) else { return Ok(Value::Null) };
-            let path = USER_DATA.get().and_then(|user_data| built_in_bundle_path(user_data, id, language));
+            let path = NLS.get().filter(|nls| nls.language == language).and_then(|nls| nls.translations.get(id)?.as_str().map(PathBuf::from))
+                .or_else(|| USER_DATA.get().and_then(|user_data| built_in_bundle_path(user_data, id, language)));
             Ok(path.map_or(Value::Null, |path| crate::scan::file_uri(&path)))
         }
         "$fetchBundleContents" => {
@@ -122,6 +123,27 @@ fn is_valid_localization(localization: &Value) -> bool {
         && translations.is_some_and(|translations| !translations.is_empty() && translations.iter().all(|translation| translation["id"].is_string() && translation["path"].is_string()))
         && (localization["languageName"].is_null() || localization["languageName"].is_string())
         && (localization["localizedLanguageName"].is_null() || localization["localizedLanguageName"].is_string())
+}
+
+/// The first launch has no user cache yet. Read the packaged manifest before scanning
+/// extensions, including after a bundle move where cached absolute paths may be stale.
+pub fn resolve_with_bundled_pack(user_data: &Path, app_root: &Path, locale: &str) -> Nls {
+    let resolved = resolve_nls(user_data, locale);
+    if resolved.language != "en" || !(locale == "ru" || locale.starts_with("ru-")) {
+        return resolved;
+    }
+    let dir = app_root.join("extensions/ms-ceintl.vscode-language-pack-ru");
+    let Some(manifest) = std::fs::read(dir.join("package.json")).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok()) else { return resolved };
+    let packs = &manifest["contributes"]["localizations"];
+    let Some(pack) = packs.as_array().into_iter().flatten().find(|p| p["languageId"] == "ru" && is_valid_localization(p)) else { return resolved };
+    let mut translations = Map::new();
+    for entry in pack["translations"].as_array().into_iter().flatten() {
+        let path = dir.join(entry["path"].as_str().expect("validated"));
+        if path.is_file() {
+            translations.insert(entry["id"].as_str().expect("validated").into(), json!(path));
+        }
+    }
+    if translations.contains_key("vscode") { Nls { user_locale: locale.into(), language: "ru".into(), translations } } else { resolved }
 }
 
 /// `resolveNLSConfiguration` for a product build: `en*` and `pseudo` stay English, else the installed pack of the

@@ -1,6 +1,6 @@
 # Reference port coverage
 
-These figures describe the historical source ledger. They do not measure feature parity or test coverage in GoForge.
+These figures describe the historical source ledger. They do not measure feature parity or test coverage in AllForge.
 
 <!-- coverage:start -->
 **632 of 633 items done (99%).** 441 of the 442 parts of VS Code 1.150.0 the port covers match upstream 1:1. The other one works, with open gaps listed below. 156 more parts are left out on purpose. A part is one upstream folder: a feature, a service or a built-in extension; a work item is one row of a milestone's work (Linux, Windows, the uplift). Both are counted from the port's ledger, [port/ledger.md](port/ledger.md) and [port/ledger/](port/ledger).

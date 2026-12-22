@@ -47,7 +47,7 @@ test('Agents is opt-in and pins, tabs and assignment never execute a command',as
   const target=dialog.items[0];
   dialog.button({item:target,button:target.buttons[1]});
   commands.get('goforge.live.nextTab')();
-  expect(dialog.items.map(r=>r.label)).toEqual(['billing','Link a Session to Agents…']);
+  expect(dialog.items.map(r=>r.label)).toEqual(['billing','Связать сессию с агентами…']);
   dialog.selectedItems=[dialog.items[0]];
   dialog.accept();
   expect((await result).key).toBe('/b');
@@ -57,7 +57,7 @@ test('guide reads bindings, supports Russian search and aliases and contains no 
   const item=describe({id:'goforge.live.previous',title:'Previous',keys:'cmd+l',caps:[['⌘','L']],when:'goforge.live.canSwap'});
   for(const query of ['⌘L','cmd + l','Command L','сесси','предыдущ'])expect(matches(item,query)).toBe(true);
   expect(matches(item,'alt+s')).toBe(false);
-  expect(describe({...item,id:'goforge.live.tab',number:1}).title).toContain('Agents');
+  expect(describe({...item,id:'goforge.live.tab',number:1}).title).toContain('Агенты');
   const html=await helpPage();
   expect(html).toContain("default-src 'none'");
   expect(html).not.toContain('@@');

@@ -2,8 +2,8 @@
   "name":"live",
   "publisher":"goforge",
   "version":"0.1.0",
-  "displayName":"GoForge · Live Changes",
-  "description":"Watch workspace edits on disk, inspect snapshots and follow changed lines.",
+  "displayName":"AllForge · Изменения",
+  "description":"Наблюдайте за изменениями на диске и сравнивайте версии файлов.",
   "license":"Apache-2.0",
   "engines":{"vscode":"^1.110.0"},
   "main":"./extension.js",
@@ -11,36 +11,36 @@
   "capabilities":{"untrustedWorkspaces":{"supported":false}},
   "contributes":{
     "configuration":{
-      "title":"GoForge",
+      "title":"AllForge",
       "properties":{
-        "goforge.live.swapShortcut":{"type":"boolean","default":true,"scope":"window","description":"Use Cmd+L on macOS (Ctrl+L elsewhere) to switch back after selecting a second session."},
-        "goforge.live.enabled":{"type":"boolean","default":true,"scope":"window","description":"Watch source files in trusted local folders for external changes. Keep recent snapshots in memory only."}
+        "goforge.live.swapShortcut":{"type":"boolean","default":true,"scope":"window","description":"Нажмите Cmd+L в macOS или Ctrl+L на других платформах для возврата к предыдущей сессии."},
+        "goforge.live.enabled":{"type":"boolean","default":true,"scope":"window","description":"Отслеживать внешние изменения в доверенных папках. Хранить последние версии только в памяти."}
       }
     },
-    "viewsContainers":{"activitybar":[{"id":"goforge-live","title":"Live Changes","icon":"./pulse.svg"}]},
-    "views":{"goforge-live":[{"id":"goforge.live.files","name":"Live Changes","contextualTitle":"Live Changes","icon":"./pulse.svg"}]},
+    "viewsContainers":{"activitybar":[{"id":"goforge-live","title":"Изменения","icon":"./pulse.svg"}]},
+    "views":{"goforge-live":[{"id":"goforge.live.files","name":"Изменения","contextualTitle":"Изменения","icon":"./pulse.svg"}]},
     "viewsWelcome":[
-      {"view":"goforge.live.files","when":"goforge.live.active && !goforge.live.following","contents":"Watching for changes on disk.\n\nEdits made outside GoForge will appear here.\n[Watch Another Service…](command:goforge.live.addService)\n[Follow Changes](command:goforge.live.follow)"},
-      {"view":"goforge.live.files","when":"goforge.live.following","contents":"Following changed files.\n[Stop Following](command:goforge.live.stop)"},
-      {"view":"goforge.live.files","when":"!goforge.live.active","contents":"Open a trusted local project and enable GoForge Live Changes in Settings."}
+      {"view":"goforge.live.files","when":"goforge.live.active && !goforge.live.following","contents":"Наблюдение за файлами на диске.\n\nЗдесь появятся правки, сделанные вне AllForge.\n[Следить за другим сервисом…](command:goforge.live.addService)\n[Следить за изменениями](command:goforge.live.follow)"},
+      {"view":"goforge.live.files","when":"goforge.live.following","contents":"Отслеживание изменённых файлов.\n[Остановить](command:goforge.live.stop)"},
+      {"view":"goforge.live.files","when":"!goforge.live.active","contents":"Откройте доверенный локальный проект и включите отслеживание изменений в настройках AllForge."}
     ],
     "commands":[
-      {"command":"goforge.live.follow","title":"Follow Changes","category":"GoForge","icon":"$(play)","enablement":"goforge.live.active && !goforge.live.following"},
-      {"command":"goforge.live.stop","title":"Stop Following Changes","category":"GoForge","icon":"$(debug-pause)","enablement":"goforge.live.following"},
-      {"command":"goforge.live.toggle","title":"Toggle Follow Changes","category":"GoForge","enablement":"goforge.live.active"},
-      {"command":"goforge.live.sessions","title":"Switch Session…","category":"GoForge","icon":"$(multiple-windows)","enablement":"goforge.live.active"},
-      {"command":"goforge.live.previous","title":"Switch to Previous Session","category":"GoForge","icon":"$(arrow-swap)","enablement":"goforge.live.canSwap"},
-      {"command":"goforge.live.newSession","title":"New Session from Folder…","category":"GoForge","icon":"$(new-folder)","enablement":"goforge.live.active"},
-      {"command":"goforge.live.forgetSessions","title":"Clear Recent Session Folders","category":"GoForge","enablement":"goforge.live.active"},
-      {"command":"goforge.live.scope","title":"Filter Changes by Service","category":"GoForge","icon":"$(filter)","enablement":"goforge.live.active"},
-      {"command":"goforge.live.addService","title":"Watch Another Service…","category":"GoForge","icon":"$(add)","enablement":"goforge.live.active"},
-      {"command":"goforge.live.pin","title":"Focus This Service","category":"GoForge","icon":"$(pin)"},
-      {"command":"goforge.live.all","title":"Show All Services","category":"GoForge","icon":"$(pinned)","enablement":"goforge.live.filtered"},
-      {"command":"goforge.live.diff","title":"Compare Active or Latest Change","category":"GoForge","icon":"$(diff)","enablement":"goforge.live.active"},
-      {"command":"goforge.live.compare","title":"Compare Disk Snapshots","category":"GoForge","icon":"$(diff)"},
-      {"command":"goforge.live.open","title":"Open Changed File","category":"GoForge","icon":"$(go-to-file)"},
-      {"command":"goforge.live.latest","title":"Show Latest External Edit","category":"GoForge","icon":"$(history)","enablement":"goforge.live.active"},
-      {"command":"goforge.live.clear","title":"Clear Live Changes","category":"GoForge","icon":"$(clear-all)","enablement":"goforge.live.active"}
+      {"command":"goforge.live.follow","title":"Следить за изменениями","category":"AllForge","icon":"$(play)","enablement":"goforge.live.active && !goforge.live.following"},
+      {"command":"goforge.live.stop","title":"Прекратить отслеживание","category":"AllForge","icon":"$(debug-pause)","enablement":"goforge.live.following"},
+      {"command":"goforge.live.toggle","title":"Включить или выключить отслеживание","category":"AllForge","enablement":"goforge.live.active"},
+      {"command":"goforge.live.sessions","title":"Сменить сессию…","category":"AllForge","icon":"$(multiple-windows)","enablement":"goforge.live.active"},
+      {"command":"goforge.live.previous","title":"К предыдущей сессии","category":"AllForge","icon":"$(arrow-swap)","enablement":"goforge.live.canSwap"},
+      {"command":"goforge.live.newSession","title":"Новая сессия из папки…","category":"AllForge","icon":"$(new-folder)","enablement":"goforge.live.active"},
+      {"command":"goforge.live.forgetSessions","title":"Очистить недавние папки","category":"AllForge","enablement":"goforge.live.active"},
+      {"command":"goforge.live.scope","title":"Фильтр по сервису","category":"AllForge","icon":"$(filter)","enablement":"goforge.live.active"},
+      {"command":"goforge.live.addService","title":"Следить за другим сервисом…","category":"AllForge","icon":"$(add)","enablement":"goforge.live.active"},
+      {"command":"goforge.live.pin","title":"Оставить этот сервис","category":"AllForge","icon":"$(pin)"},
+      {"command":"goforge.live.all","title":"Все сервисы","category":"AllForge","icon":"$(pinned)","enablement":"goforge.live.filtered"},
+      {"command":"goforge.live.diff","title":"Сравнить текущее или последнее изменение","category":"AllForge","icon":"$(diff)","enablement":"goforge.live.active"},
+      {"command":"goforge.live.compare","title":"Сравнить версии с диска","category":"AllForge","icon":"$(diff)"},
+      {"command":"goforge.live.open","title":"Открыть изменённый файл","category":"AllForge","icon":"$(go-to-file)"},
+      {"command":"goforge.live.latest","title":"Последнее внешнее изменение","category":"AllForge","icon":"$(history)","enablement":"goforge.live.active"},
+      {"command":"goforge.live.clear","title":"Очистить изменения","category":"AllForge","icon":"$(clear-all)","enablement":"goforge.live.active"}
     ],
     "menus":{
       "view/title":[

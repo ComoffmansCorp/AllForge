@@ -4,17 +4,17 @@
 use super::*;
 
 const TABS: [(&str, &str); 7] = [
-    ("All", ""),
-    ("Files", "/"),
-    ("Types", ":"),
-    ("Symbols", "#"),
-    ("Text", "?"),
-    ("Actions", ">"),
-    ("Run", "!"),
+    ("Всё", ""),
+    ("Файлы", "/"),
+    ("Типы", ":"),
+    ("Символы", "#"),
+    ("Текст", "?"),
+    ("Действия", ">"),
+    ("Запуск", "!"),
 ];
 
 pub(super) fn owns(input: &QuickInput) -> bool {
-    input.kind == Kind::QuickPick && input.title.as_deref() == Some("GoForge Search")
+    input.kind == Kind::QuickPick && input.title.as_deref() == Some("Поиск AllForge")
 }
 
 fn split(value: &str) -> (usize, &str) {
@@ -149,7 +149,7 @@ impl Workbench {
         } else {
             self.quick_inputs.search_scope
         };
-        let accent = self.foreground_or("textLink.foreground");
+        let accent = self.forge_accent();
         let fg = self.foreground_or("quickInput.foreground");
         let dim = self.foreground_or("descriptionForeground");
         let border = self.color("surface.border");
@@ -193,7 +193,7 @@ impl Workbench {
                         .mr(px(6.))
                         .text_size(px(11.))
                         .text_color(dim)
-                        .child("GoForge Search   ⇧ ⇧"),
+                        .child("Поиск AllForge   ⇧ ⇧"),
                 )
                 .when(width >= 700., |d| {
                     d.child(
@@ -209,7 +209,7 @@ impl Workbench {
                         )
                         .id("toggle-search-preview")
                         .role(gpui::Role::Button)
-                        .aria_label("Toggle Preview")
+                        .aria_label("Предпросмотр")
                         .cursor_pointer()
                         .rounded(px(4.))
                         .hover(move |d| d.bg(hover))
@@ -237,7 +237,7 @@ impl Workbench {
                     .text_size(px(11.))
                     .text_color(dim)
                     .child(if input.busy {
-                        "Searching…".to_string()
+                        "Поиск…".to_string()
                     } else {
                         format!("{}", input.order.len())
                     }),
@@ -249,11 +249,11 @@ impl Workbench {
             .overflow_hidden()
             .when(input.order.is_empty(), |d| {
                 let message = if input.busy {
-                    "Searching…"
+                    "Поиск…"
                 } else if split(&input.input_box.value).1.is_empty() {
-                    "Type to search this project"
+                    "Введите запрос для поиска по проекту"
                 } else {
-                    "No matches in this project"
+                    "В проекте ничего не найдено"
                 };
                 d.child(div().p(px(20.)).text_color(dim).child(message))
             })
@@ -275,9 +275,9 @@ impl Workbench {
             .items_center()
             .text_color(dim)
             .text_size(px(11.))
-            .child("↑ ↓  Navigate      ↵  Open      Tab  Switch scope")
+            .child("↑ ↓  Выбор      ↵  Открыть      Tab  Область поиска")
             .when(width > 450., |d| {
-                d.child(div().flex_1()).child("Esc  Close")
+                d.child(div().flex_1()).child("Esc  Закрыть")
             });
         div()
             .id("forge-search")
@@ -311,7 +311,7 @@ impl Workbench {
 
     fn forge_search_preview(&self, input: &QuickInput, width: f32, height: f32) -> Div {
         let dim = self.foreground_or("descriptionForeground");
-        let accent = self.foreground_or("textLink.foreground");
+        let accent = self.forge_accent();
         let panel = div()
             .w(px(width))
             .h_full()
@@ -323,7 +323,7 @@ impl Workbench {
             .text_size(px(12.))
             .text_color(dim);
         let Some(row) = input.focused.and_then(|i| input.rows.get(i)) else {
-            return panel.child(div().p(px(16.)).child("Preview"));
+            return panel.child(div().p(px(16.)).child("Предпросмотр"));
         };
         let details = row.item.detail.as_deref().unwrap_or("");
         let panel = panel.child(

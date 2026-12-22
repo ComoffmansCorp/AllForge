@@ -1,13 +1,14 @@
-GoForge
+AllForge
+Copyright (c) 2026 AllForge contributors
 Copyright (c) 2026 GoForge contributors
 
 This distribution contains modified components of RSCode (Apache-2.0),
 including workbench layout, editor integration, file icons, configuration,
 profiling defaults, packaging and extension-host integration. The underlying
-Code - OSS sources retain Microsoft's MIT terms below. The GoForge logo
+Code - OSS sources retain Microsoft's MIT terms below. The AllForge logo
 and product identity are independent. No endorsement is implied.
 
-Go is a trademark of Google LLC. GoForge is an independent IDE for Go.
+Go is a trademark of Google LLC. AllForge is an independent IDE.
 Go tools and extension notices are in port/goforge/licenses in the source
 and Contents/Resources/app/licenses in the macOS distribution.
 Go extension by the Go authors (MIT), https://github.com/golang/vscode-go
@@ -16,6 +17,11 @@ JetBrains Mono (SIL OFL 1.1), see port/goforge/OFL.txt or JetBrainsMono-OFL.txt.
 Codicons by Microsoft (CC BY 4.0), https://github.com/microsoft/vscode-codicons
 https://creativecommons.org/licenses/by/4.0/
 The distribution also carries ThirdPartyNotices.txt and extension licenses.
+
+Russian Language Pack by Microsoft (MIT), https://github.com/microsoft/vscode-loc
+See licenses/vscode-loc.md in the application resources.
+xterm.js and Fit addon (MIT), https://github.com/xtermjs/xterm.js
+See extensions/goforge-agents/vendor/*-LICENSE.txt in the application resources.
 
 Original notices follow.
 

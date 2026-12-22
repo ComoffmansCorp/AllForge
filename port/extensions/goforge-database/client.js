@@ -59,10 +59,10 @@
     const suffix=c.driver==='postgres'?'?sslmode='+(c.tls?'verify-full':'disable'):'';
     $('url').value=c.driver==='sqlite' ? (c.file?'file:'+c.file.split('/').map(encodeURIComponent).join('/')+'?mode=ro':'') :
       scheme[c.driver]+'://'+user+host+':'+c.port+'/'+(c.driver==='clickhouse'?'?database='+db:db+suffix);
-    if(c.driver==='clickhouse') $('protocol').textContent=c.tls?'HTTPS interface · usually port 8443':'HTTP interface · usually port 8123. Use TLS outside localhost.';
-    if(c.driver==='redis') $('protocol').textContent=c.tls?'TLS connection. Values are never fetched.':'Values are never fetched. Use TLS outside localhost.';
-    $('tlsNote').textContent=c.tls?'The server must support TLS and present a trusted certificate.':
-      'TLS is off. Only use this setting on a trusted local connection.';
+    if(c.driver==='clickhouse') $('protocol').textContent=c.tls?'Интерфейс HTTPS · обычно порт 8443':'Интерфейс HTTP · обычно порт 8123. Для удалённых узлов используйте TLS.';
+    if(c.driver==='redis') $('protocol').textContent=c.tls?'Соединение TLS. Значения не загружаются.':'Значения не загружаются. Для удалённых узлов используйте TLS.';
+    $('tlsNote').textContent=c.tls?'Сервер должен поддерживать TLS и иметь доверенный сертификат.':
+      'TLS отключён. Используйте только для доверенного локального подключения.';
   }
   function status() {
     const c=active;
@@ -70,24 +70,24 @@
     const result=c?.result;
     const box=$('schemas');
     box.replaceChildren();
-    if (!trusted) text($('result'),'Trust this project to test a connection.');
-    else if (pending && pending.source===c) text($('result'),'Connecting…');
+    if (!trusted) text($('result'),'Подтвердите доверие к проекту для проверки подключения.');
+    else if (pending && pending.source===c) text($('result'),'Подключение…');
     else if (result?.error) text($('result'),result.error,'error');
     else if (result) text($('result'),'✓  '+result.version+'   ·   '+result.ms+' ms','ok');
-    else text($('result'),c?.driver==='sqlite'?'Read only':'');
+    else text($('result'),c?.driver==='sqlite'?'Только чтение':'');
     if (c?.driver==='redis') {
-      if(!c.previewKeys) box.append(row('p','Enable key preview in General and test the connection.'));
-      else if(!result?.keys) box.append(row('p','Test the connection to preview key names.'));
+      if(!c.previewKeys) box.append(row('p','Включите просмотр ключей на вкладке «Основные» и проверьте подключение.'));
+      else if(!result?.keys) box.append(row('p','Проверьте подключение, чтобы увидеть имена ключей.'));
       else if(result.notice) box.append(row('p',result.notice));
       else {
-        box.append(row('strong','DB '+c.database+'  ·  '+result.keys.length+' keys'));
-        for (const key of result.keys) box.append(row('div',key||'(empty key)','table'));
-        if(result.truncated) box.append(row('p','Partial scan. Only a sample of key names is shown.'));
+        box.append(row('strong','DB '+c.database+'  ·  '+result.keys.length+' ключей'));
+        for (const key of result.keys) box.append(row('div',key||'(пустой ключ)','table'));
+        if(result.truncated) box.append(row('p','Показана только часть имён ключей.'));
       }
       return;
     }
     if (!result?.tables) {
-      box.append(row('p','Test the connection to list tables and views.'));
+      box.append(row('p','Проверьте подключение для просмотра таблиц и представлений.'));
       return;
     }
     const schemas=new Map();
@@ -95,18 +95,18 @@
       if (!schemas.has(t.namespace)) schemas.set(t.namespace,[]);
       schemas.get(t.namespace).push(t);
     }
-    if (!schemas.size) box.append(row('p','No visible tables or views.'));
+    if (!schemas.size) box.append(row('p','Нет доступных таблиц и представлений.'));
     for (const [name,tables] of schemas) {
       const group=document.createElement('details');
       group.open=true;
       group.append(row('summary',name+'  ·  '+tables.length));
       for (const t of tables) {
         const node=row('div',t.name,'table');
-        node.append(row('small',t.kind)); group.append(node);
+        node.append(row('small',t.kind==='View'?'Представление':t.kind==='Table'?'Таблица':t.kind)); group.append(node);
       }
       box.append(group);
     }
-    if(result.truncated) box.append(row('p','Showing the first 500 objects.'));
+    if(result.truncated) box.append(row('p','Первые 500 объектов.'));
   }
   function select(c) {
     confirmRemove=false;
@@ -127,10 +127,10 @@
     const redis=c.driver==='redis';
     $('driverNotes').hidden=!redis && c.driver!=='clickhouse';
     $('scanLabel').hidden=!redis;
-    $('dbLabel').textContent=redis?'DB index':'Database';
+    $('dbLabel').textContent=redis?'Индекс базы':'База данных';
     $('database').inputMode=redis?'numeric':'text';
-    $('user').placeholder=redis?'Optional ACL username':'';
-    document.querySelector('[data-tab="schemas"]').textContent=redis?'Keys':'Schemas';
+    $('user').placeholder=redis?'Имя пользователя ACL, если задано':'';
+    document.querySelector('[data-tab="schemas"]').textContent=redis?'Ключи':'Схемы';
     $('local').hidden=!local;
     $('server').hidden=local;
     for(const b of tabs) b.hidden=local && ['ssl','options'].includes(b.dataset.tab);
@@ -186,7 +186,7 @@
   $('remove').onclick=()=>{
     if(!confirmRemove) {
       confirmRemove=true;
-      text($('notice'),'Press − again to remove “'+active.name+'”.');
+      text($('notice'),'Нажмите − ещё раз, чтобы удалить «'+active.name+'”.');
       return;
     }
     const index=sources.indexOf(active);
@@ -210,7 +210,7 @@
     const clean=sources.map(({password,result,revision,...metadata})=>metadata);
     const bad=clean.find(c=>!c.name.trim() || (c.driver==='sqlite'? !c.file.startsWith('/') :
       !c.host || !c.port || !c.database || (!c.user && c.driver!=='redis')));
-    if(bad){select(bad);text($('notice'),'Complete the required fields.','error');return;}
+    if(bad){select(bad);text($('notice'),'Заполните обязательные поля.','error');return;}
     $('apply').disabled=true;
     api.postMessage({type:'save',sources:clean,close});
   }
@@ -224,7 +224,7 @@
       if(sources.length) select(sources[0]);
       else {sources.push(make('postgres'));select(sources[0]);changed();}
     } else if (m.type==='saved') {
-      if ($('apply').disabled){dirty=false;text($('notice'),'Saved to this workspace','ok');}
+      if ($('apply').disabled){dirty=false;text($('notice'),'Сохранено в проекте','ok');}
     } else if (m.type==='file' && browsing?.id===m.id && browsing.source===active) {
       active.file=m.file;$('file').value=m.file;invalidate();
     } else if ((m.type==='result'||m.type==='error') && pending && m.id===pending.id) {

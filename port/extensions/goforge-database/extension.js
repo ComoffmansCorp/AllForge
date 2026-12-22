@@ -18,7 +18,7 @@ function activate(context) {
   const key = 'sources.v1';
   const open = async () => {
     if (panel) { panel.reveal(); return; }
-    const current = window.createWebviewPanel('goforge.database','Data Sources and Drivers',
+    const current = window.createWebviewPanel('goforge.database','Источники данных и драйверы',
       ViewColumn.Active,{enableScripts:true,retainContextWhenHidden:true,localResourceRoots:[]});
     panel = current;
     let testing = false;
@@ -34,7 +34,7 @@ function activate(context) {
         }
         if (type === 'close') return current.dispose();
         if (type === 'save') {
-          if (!Array.isArray(message.sources) || message.sources.length>100) throw Error('Use up to 100 data sources.');
+          if (!Array.isArray(message.sources) || message.sources.length>100) throw Error('Можно добавить до 100 источников.');
           const sources = message.sources.map(profile);
           await store.update(key,sources);
           if (message.close) return current.dispose();
@@ -42,18 +42,18 @@ function activate(context) {
         }
         if (type === 'browse') {
           const result = await window.showOpenDialog({canSelectMany:false,canSelectFiles:true,
-            canSelectFolders:false,title:'Choose SQLite database',openLabel:'Use database'});
+            canSelectFolders:false,title:'Выбрать базу SQLite',openLabel:'Выбрать базу'});
           if (result?.[0]?.scheme === 'file') return send({type:'file',id,file:result[0].fsPath});
         }
         if (type === 'probe') {
-          if (!workspace.isTrusted) throw Error('Testing requires a trusted workspace.');
-          if (testing) throw Error('Wait for the current connection test to finish.');
+          if (!workspace.isTrusted) throw Error('Для проверки требуется доверенный проект.');
+          if (testing) throw Error('Дождитесь окончания проверки подключения.');
           testing = true;
           try { return send({type:'result',id,result:await probe(message.source)}); }
           finally {testing=false;}
         }
       } catch (e) {
-        const error = type === 'save' && e.code ? 'Could not save these data sources.' : e.message;
+        const error = type === 'save' && e.code ? 'Не удалось сохранить источники данных.' : e.message;
         send({type:'error',id,error});
       }
     });

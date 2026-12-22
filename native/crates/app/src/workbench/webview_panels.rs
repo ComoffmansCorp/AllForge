@@ -786,6 +786,11 @@ impl Workbench {
         }
     }
 
+    pub(super) fn agents_visible(&self) -> bool {
+        self.editors.active().is_some_and(|editor| self.webview_panels.panels.iter()
+            .any(|panel| panel.view_type == "allforge.agents" && panel.shows(editor)))
+    }
+
     /// The title of a webview editor's tab, `WebviewInput.getName`.
     pub(super) fn webview_title(&self, path: &Path) -> Option<String> {
         self.webview_panel(path).map(|panel| panel.title.clone())

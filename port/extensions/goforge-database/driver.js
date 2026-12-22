@@ -34,17 +34,17 @@ async function remote(c) {
 }
 
 function diagnostic(e,driver) {
-  if (driver === 'sqlite') return 'Cannot open this file as a read-only SQLite database.';
+  if (driver === 'sqlite') return 'Не удалось открыть базу SQLite для чтения.';
   // A driver or server error can include the supplied credentials. Never forward raw text.
   const reason = [e.code,e.errno,e.message].join(' ');
-  if (/DB index is out of range|invalid DB index/i.test(reason)) return 'Redis database index is out of range.';
-  if (/28P01|28000|1045|wrongpass|noauth|password|authentication|access denied/i.test(reason)) return 'Authentication failed. Check the user and password.';
-  if (/3D000|1049|unknown database|database .* does not exist/i.test(reason)) return 'Database not found. Check its name.';
-  if (/tls|ssl|certificate/i.test(reason)) return 'TLS connection failed. Check the certificate and server settings.';
-  if (/timed? ?out|timeout/i.test(reason)) return 'Connection timed out.';
-  if(driver==='redis') return 'Check the Redis endpoint, credentials and database index.';
-  if(driver==='clickhouse') return 'Check the ClickHouse HTTP(S) endpoint, port and table permissions.';
-  return 'Connection failed. Check the host, port and server settings.';
+  if (/DB index is out of range|invalid DB index/i.test(reason)) return 'Индекс базы Redis вне диапазона.';
+  if (/28P01|28000|1045|wrongpass|noauth|password|authentication|access denied/i.test(reason)) return 'Проверьте имя пользователя и пароль.';
+  if (/3D000|1049|unknown database|database .* does not exist/i.test(reason)) return 'База не найдена. Проверьте название.';
+  if (/tls|ssl|certificate/i.test(reason)) return 'Ошибка TLS. Проверьте сертификат и настройки сервера.';
+  if (/timed? ?out|timeout/i.test(reason)) return 'Время подключения истекло.';
+  if(driver==='redis') return 'Проверьте адрес Redis, данные входа и индекс базы.';
+  if(driver==='clickhouse') return 'Проверьте адрес ClickHouse, порт и права на таблицы.';
+  return 'Проверьте адрес, порт и настройки сервера.';
 }
 
 async function main() {

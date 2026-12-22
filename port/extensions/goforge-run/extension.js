@@ -29,20 +29,20 @@ function activate(context) {
   const visible = async()=> (await load()).filter(c=>roots().includes(c.root));
   async function run(id) {
     const config=(await visible()).find(c=>c.id===id);
-    if (!config) throw Error('This configuration is no longer available.');
+    if (!config) throw Error('Конфигурация больше недоступна.');
     await launch(vscode,config);
   }
   async function sync() {
     return panel?.webview.postMessage({type:'state',roots:roots(),items:await visible(),trusted:workspace.isTrusted});
   }
   async function change(message) {
-    if (saving) throw Error('A configuration is being saved.');
+    if (saving) throw Error('Идёт сохранение конфигурации.');
     saving=true;
     try {
       const all=await load();
       const {id,type}=message;
       const existing=(await visible()).find(item=>item.id===id);
-      if ((type==='remove'||id) && !existing) throw Error('Configuration not found.');
+      if ((type==='remove'||id) && !existing) throw Error('Конфигурация не найдена.');
       let next;
       if (type==='remove') next=all.filter(c=>c!==existing);
       else {
@@ -56,9 +56,9 @@ function activate(context) {
     } finally { saving=false; }
   }
   function manage() {
-    if (!roots().length) return window.showInformationMessage('Open a local project first.');
+    if (!roots().length) return window.showInformationMessage('Сначала откройте локальный проект.');
     if (panel) return panel.reveal();
-    const current=panel=window.createWebviewPanel('goforge.run','Run Configurations',vscode.ViewColumn.Active,
+    const current=panel=window.createWebviewPanel('goforge.run','Конфигурации запуска',vscode.ViewColumn.Active,
       {enableScripts:true,retainContextWhenHidden:true,localResourceRoots:[]});
     const listener=current.webview.onDidReceiveMessage(async message=>{
       if (current!==panel) return;
@@ -80,8 +80,8 @@ function activate(context) {
   async function pick() {
     const items=await options();
     if (!items.length) return manage();
-    const choice=await window.showQuickPick([...items,{label:'Edit Run Configurations…',iconPath:new vscode.ThemeIcon('settings-gear')}],
-      {title:'Run in New Terminal',placeHolder:'Name or command',matchOnDetail:true,matchOnDescription:true});
+    const choice=await window.showQuickPick([...items,{label:'Изменить конфигурации запуска…',iconPath:new vscode.ThemeIcon('settings-gear')}],
+      {title:'Запустить в новом терминале',placeHolder:'Имя или команда',matchOnDetail:true,matchOnDescription:true});
     if (choice) return choice.id?run(choice.id):manage();
   }
   const register=(id,fn)=>commands.registerCommand('goforge.'+id,async arg=>{

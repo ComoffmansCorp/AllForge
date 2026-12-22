@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.4.0
+
+AllForge brings the editor and an agent workspace into one macOS application.
+
+- Switch between Code and Agents. Run an interactive CLI, connect tasks, use separate Git worktrees and review lines beside a terminal.
+- Detect 26 language profiles, pin a folder profile and choose how to install missing tools from Open VSX.
+- Use the bundled Russian language pack, new app icon and language-aware title and accents.
+- Keep the existing profile, settings keys and bundle identifier when upgrading from 0.3.0.
+
+The macOS arm64 image is ad hoc signed. Updates are manual. External agent CLIs, SDKs and credentials are separate. Check the [privacy notes](PRIVACY.md) before running a chain.
+
 ## v0.3.0
 
 First stable release for macOS on Apple silicon, published December 15, 2026.

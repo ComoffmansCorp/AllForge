@@ -321,7 +321,7 @@ fn literal_class_hyphens(pattern: &str) -> String {
         let len = if chars[index] == '\\' && index + 1 < chars.len() { 2 } else { 1 };
         let item = &chars[index..index + len];
         match item {
-            // GoForge: JS (without the v flag) treats [ inside a class as a literal.
+            // AllForge: JS (without the v flag) treats [ inside a class as a literal.
             // Oniguruma instead opens a nested character class, breaking golang.Go's wordPattern.
             ['['] if in_class => out.push('\\'),
             ['['] => in_class = true,

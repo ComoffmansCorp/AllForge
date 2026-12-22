@@ -1,13 +1,13 @@
 {
   "name": "workspace",
   "publisher": "goforge",
-  "displayName": "GoForge · Go Projects",
+  "displayName": "AllForge · Проекты Go",
   "version": "0.1.0",
   "license": "Apache-2.0",
   "engines": { "vscode": "^1.110.0" },
   "main": "./extension.js",
   "activationEvents": ["onCommand:goforge.newModule"],
   "contributes": {
-    "commands": [{"command":"goforge.newModule","category":"GoForge","title":"New Go Module"}]
+    "commands": [{"command":"goforge.newModule","category":"AllForge","title":"Новый модуль Go"}]
   }
 }

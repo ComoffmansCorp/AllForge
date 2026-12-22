@@ -48,7 +48,7 @@ class Sessions {
       if (!this.stream() || this.busy) return;
       this.busy=true;
       try {await action(...args);}
-      catch (error) {void window.showWarningMessage('Sessions · '+error.message);}
+      catch (error) {void window.showWarningMessage('Сессии · '+error.message);}
       finally {this.busy=false;}
     });
     context.subscriptions.push(
@@ -124,7 +124,7 @@ class Sessions {
     const {window,workspace,Uri}=this.vscode;
     const stream=this.stream();
     if (!stream || !workspace.isTrusted) return;
-    if (!await fs.stat(dir).then(s=>s.isDirectory(),()=>false)) throw Error('This folder is no longer available.');
+    if (!await fs.stat(dir).then(s=>s.isDirectory(),()=>false)) throw Error('Папка больше недоступна.');
     const existing=window.terminals.find(t=>terminalFolder(t)===dir && (t.creationOptions?.name||t.name)===name);
     if (existing) return this.select(existing);
     // This path is reachable only from the user's folder or recent-session
@@ -142,12 +142,12 @@ class Sessions {
     const {window}=this.vscode;
     if (!dir) {
       const selected=await window.showOpenDialog({canSelectFiles:false,canSelectFolders:true,canSelectMany:false,
-        title:'New Session from Folder',openLabel:'Select Folder'});
+        title:'Новая сессия из папки',openLabel:'Выбрать папку'});
       if (selected?.[0]?.scheme!=='file') return;
       dir=selected[0].fsPath;
     }
-    const name=await window.showInputBox({title:'New Terminal Session',prompt:dir,value:suggested||path.basename(dir),
-      validateInput:value=>value.trim() && value.length<=70 && !/[\r\n\0]/.test(value)?undefined:'Enter a name of up to 70 characters.'});
+    const name=await window.showInputBox({title:'Новая сессия терминала',prompt:dir,value:suggested||path.basename(dir),
+      validateInput:value=>value.trim() && value.length<=70 && !/[\r\n\0]/.test(value)?undefined:'Введите название до 70 символов.'});
     if (name?.trim()) await this.launch(dir,name.trim());
   }
   async pick() {
@@ -176,8 +176,8 @@ class Sessions {
     if (active.length>1) [active[0],active[1]]=[active[1],active[0]];
     const ordered=active.map(key=>sessions.get(key));
     const current=roots.has(this.scope())?this.scope():this.capture(roots);
-    const actions=[{label:'New Session from Folder…',iconPath:icon('new-folder'),create:true}];
-    if (current) actions.unshift({label:'New Terminal in '+names.get(current)+'…',iconPath:icon('terminal-new'),create:true,dir:current});
+    const actions=[{label:'Новая сессия из папки…',iconPath:icon('new-folder'),create:true}];
+    if (current) actions.unshift({label:'Новый терминал в '+names.get(current)+'…',iconPath:icon('terminal-new'),create:true,dir:current});
     const recent=recentFolders(this.store.get(RECENT)).filter(r=>!terminals.some(t=>terminalFolder(t)===r.dir && (t.creationOptions?.name||t.name)===r.name));
     const projects=extensions.getExtension('goforge.projects')?.exports?.folders||[];
     const chosen=await this.view.show({

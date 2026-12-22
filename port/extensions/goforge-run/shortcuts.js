@@ -24,7 +24,7 @@ function shortcuts(vscode,context) {
     if (panel) {panel.reveal();return refresh(panel);}
     const html=await helpPage();
     if (panel) return panel.reveal();
-    const current=panel=window.createWebviewPanel('goforge.shortcuts','Keyboard Shortcuts',vscode.ViewColumn.Active,
+    const current=panel=window.createWebviewPanel('goforge.shortcuts','Сочетания клавиш',vscode.ViewColumn.Active,
       {enableScripts:true,retainContextWhenHidden:true,localResourceRoots:[]});
     const message=current.webview.onDidReceiveMessage(data=>{
       if (current!==panel) return;

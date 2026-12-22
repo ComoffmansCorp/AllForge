@@ -6,7 +6,7 @@ test('recent order switches between folders without losing aliases and pins',()=
   expect(list.map(p=>p.path)).toEqual(['/clients/svc','/go/svc']);
   list=touch(list,'/go/../go/svc');
   expect(list).toHaveLength(2);
-  expect(sections(list).map(s=>s.group)).toEqual(['Pinned','Recent']);
+  expect(sections(list).map(s=>s.group)).toEqual(['Закреплённые','Недавние']);
   expect(label(list[0])).toBe('Orders');
   expect(label({path:'/home/backend.code-workspace'})).toBe('backend');
 });

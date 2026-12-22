@@ -35,9 +35,9 @@ function activate(context){
         item.iconPath=new ThemeIcon(active?'folder-opened':'folder',active?new vscode.ThemeColor('textLink.foreground'):undefined);
         item.tooltip=node.path;
         item.contextValue=node.pinned?'pinned':'recent';
-        if(active) item.description='Current';
+        if(active) item.description='Текущий';
         else if(items.some(p=>p!==node && label(p)===label(node))) item.description=parent(node);
-        item.command={command:'goforge.projects.open',title:'Open Project',arguments:[node.path]};
+        item.command={command:'goforge.projects.open',title:'Открыть проект',arguments:[node.path]};
         return item;
       }
     }
@@ -52,7 +52,7 @@ function activate(context){
       const stat=await fs.stat(p.path);
       if(!stat.isDirectory() && !(stat.isFile() && p.path.endsWith('.code-workspace'))) throw Error();
     }catch{
-      const action=await window.showWarningMessage('Cannot open '+p.path,'Remove from Projects');
+      const action=await window.showWarningMessage('Не удалось открыть '+p.path,'Убрать из проектов');
       if(action) await save(items.filter(item=>item.path!==p.path));
       return;
     }
@@ -70,11 +70,11 @@ function activate(context){
   register('rename',async node=>{
     const p=resolve(node);
     if(!p) return;
-    const alias=await window.showInputBox({title:'Project display name',value:label(p),prompt:'Clear to use the folder name. Files will stay in place.'});
+    const alias=await window.showInputBox({title:'Название проекта',value:label(p),prompt:'Очистите поле, чтобы вернуть имя папки. Файлы останутся на месте.'});
     if(alias!==undefined) await save(items.map(x=>x.path===p.path?{...x,alias}:x));
   });
   register('add',async()=>{
-    const chosen=await window.showOpenDialog({canSelectFiles:false,canSelectFolders:true,canSelectMany:true,title:'Add Projects',openLabel:'Pin Projects'});
+    const chosen=await window.showOpenDialog({canSelectFiles:false,canSelectFolders:true,canSelectMany:true,title:'Добавить проекты',openLabel:'Закрепить проекты'});
     if(!chosen?.length)return;
     await save(chosen.filter(u=>u.scheme==='file').reduce((list,u)=>touch(list,u.fsPath,true),items));
   });
@@ -82,8 +82,8 @@ function activate(context){
     const options=items.filter(p=>p.path!==current()).map(p=>({
       label:label(p),description:parent(p),iconPath:new ThemeIcon(p.pinned?'pin':'folder'),path:p.path
     }));
-    options.push({label:'Open Folder…',iconPath:new ThemeIcon('folder-opened')});
-    const picked=await window.showQuickPick(options,{title:'Switch Project',placeHolder:'Project name or path',matchOnDescription:true});
+    options.push({label:'Открыть папку…',iconPath:new ThemeIcon('folder-opened')});
+    const picked=await window.showQuickPick(options,{title:'Сменить проект',placeHolder:'Название или путь проекта',matchOnDescription:true});
     if(!picked)return;
     if(picked.path) return open(picked.path);
     return commands.executeCommand('workbench.action.files.openFolder');

@@ -1,0 +1,21 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+: "${APP:?Set APP to a packaged AllForge executable}"
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+mkdir -p "$dir/project/"{web,api,tools} "$dir/profile/User"
+echo '{"allforge.languages.extensions":"off","extensions.autoUpdate":false,"extensions.autoCheckUpdates":false}' >"$dir/profile/User/settings.json"
+cd "$dir/project"
+echo 'module example.org/demo' >go.mod
+echo 'package demo' >users.go
+git init -q && git add go.mod users.go && git -c user.name=AllForge -c user.email=demo@example.org commit -qm "Test workspace"
+echo '{}' >web/tsconfig.json
+echo 'export const count = 0;' >web/app.ts
+touch api/pyproject.toml tools/Cargo.toml
+echo 'answer = 42' >api/users.py
+echo 'pub fn answer() -> i32 { 42 }' >tools/lib.rs
+cd - >/dev/null
+tests="$PWD/port/fixtures/extensions/goforge-smoke"
+GOPROXY=off GOTELEMETRY=off GOTOOLCHAIN=local "$APP" "$dir/project" --user-data-dir "$dir/profile" --extensions-dir "$dir/extensions" --skip-welcome --disable-workspace-trust \
+  --extensionDevelopmentPath="$tests" --extensionTestsPath="$tests/tests/languages.js"

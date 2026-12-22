@@ -7,28 +7,28 @@ const field = (x, max = 256) => typeof x === 'string' ? x.trim().slice(0,max) : 
 function profile(value) {
   const name = field(value.name, 90);
   const driver = value.driver;
-  if (!name || !['postgres','mysql','sqlite','redis','clickhouse'].includes(driver)) throw Error('Enter a name and choose a driver.');
+  if (!name || !['postgres','mysql','sqlite','redis','clickhouse'].includes(driver)) throw Error('Введите название и выберите драйвер.');
   const source = {name,driver,comment:field(value.comment,300)};
   if (driver === 'sqlite') {
     const file = field(value.file,4096);
-    if (!isAbsolute(file)) throw Error('Select an existing SQLite file.');
+    if (!isAbsolute(file)) throw Error('Выберите существующий файл SQLite.');
     return {...source,file};
   }
   const host = field(value.host);
   const port = Number(value.port);
   const user = field(value.user);
   const database = field(value.database);
-  if (!isIP(host) && !/^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/i.test(host)) throw Error('Enter a host name or IP address without a URL.');
-  if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error('Choose a port from 1 to 65535.');
+  if (!isIP(host) && !/^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/i.test(host)) throw Error('Введите имя узла или IP-адрес без URL.');
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error('Укажите порт от 1 до 65535.');
   if (driver === 'redis') {
-    if (!/^(0|[1-9][0-9]{0,8})$/.test(database)) throw Error('Use a non-negative Redis database index, for example 0.');
+    if (!/^(0|[1-9][0-9]{0,8})$/.test(database)) throw Error('Укажите неотрицательный индекс базы Redis, например 0.');
     source.previewKeys=value.previewKeys===true;
   }
-  if (driver === 'clickhouse' && user.includes(':')) throw Error('The HTTP user name cannot contain a colon.');
-  if ((!user && driver !== 'redis') || !database) throw Error('Enter a user and database name.');
-  if ([user,database].some(s => /[\x00-\x1f]/.test(s))) throw Error('Invalid database or user name.');
+  if (driver === 'clickhouse' && user.includes(':')) throw Error('В имени пользователя HTTP нельзя использовать двоеточие.');
+  if ((!user && driver !== 'redis') || !database) throw Error('Введите имя пользователя и базы данных.');
+  if ([user,database].some(s => /[\x00-\x1f]/.test(s))) throw Error('Неверное имя базы или пользователя.');
   const timeout = Number(value.timeout);
-  if (!Number.isInteger(timeout) || timeout < 1 || timeout > 30) throw Error('Use a timeout from 1 to 30 seconds.');
+  if (!Number.isInteger(timeout) || timeout < 1 || timeout > 30) throw Error('Укажите время ожидания от 1 до 30 секунд.');
   return {...source,host,port,user,database,timeout,tls:value.tls!==false};
 }
 
@@ -45,7 +45,7 @@ function probe(input) {
       if (!err) {
         try { return resolve(JSON.parse(output)); } catch {}
       }
-      resolve({error:err?.killed ? 'Connection timed out.' : 'The bundled database driver could not finish.'});
+      resolve({error:err?.killed ? 'Время подключения истекло.' : 'Драйвер базы данных не завершил операцию.'});
     });
     child.stdin.on('error', () => {}); // An early exit is reported by execFile.
     child.stdin.end(JSON.stringify({...source,password}));

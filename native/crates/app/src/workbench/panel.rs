@@ -368,8 +368,12 @@ impl Workbench {
         for view in &self.panel.views {
             if self.container_location(view.id) == part && self.moved_panel_view(view.id).is_none() {
                 let title = match view.title {
-                    "Test Results" if self.forge_layout() => "Tests",
-                    "Debug Console" if self.forge_layout() => "Debug",
+                    "Test Results" if self.forge_layout() => "Тесты",
+                    "Debug Console" if self.forge_layout() => "Отладка",
+                    "Problems" if self.forge_layout() => "Проблемы",
+                    "Output" if self.forge_layout() => "Вывод",
+                    "Terminal" if self.forge_layout() => "Терминал",
+                    "Comments" if self.forge_layout() => "Комментарии",
                     title => title,
                 };
                 tabs.push(CompositeTab { id: view.id, title, view: view.view_id });

@@ -80,7 +80,7 @@ fn embed_info_plist() {
     println!("cargo::rustc-link-arg-bins=-Wl,-sectcreate,__TEXT,__info_plist,{}", path.display());
 }
 
-/// GoForge exports all Dock variants ahead of time, including on machines without Xcode.
+/// AllForge exports all Dock variants ahead of time, including on machines without Xcode.
 fn render_app_icons() {
     let source = manifest_dir().join("../../../port/goforge/icons");
     let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
@@ -89,7 +89,7 @@ fn render_app_icons() {
             let file = format!("{name}-{rendition}.png");
             let input = source.join(&file);
             println!("cargo::rerun-if-changed={}", input.display());
-            std::fs::copy(input, out.join(file)).expect("copy the GoForge Dock icon");
+            std::fs::copy(input, out.join(file)).expect("copy the AllForge Dock icon");
         }
     }
 }

@@ -11,7 +11,7 @@ function activate(context) {
   const {workspace,window,commands,Uri,ThemeIcon,ThemeColor}=vscode;
   const events=new vscode.EventEmitter();
   const status=window.createStatusBarItem('goforge.live.status',vscode.StatusBarAlignment.Left,47);
-  status.name='Live Changes';
+  status.name='Изменения';
   const paint=decorations(vscode,context);
   let stream,following=false,paused=false,followTimer,refreshTimer,clock,followSince=0,generation=0;
   let latestSequence=0,lastDisplay='',lastTree='',scope='';
@@ -44,7 +44,7 @@ function activate(context) {
           item.iconPath=new ThemeIcon(scope?'pinned':'server',new ThemeColor('textLink.foreground'));
           item.description=rows.length+(rows.length===1?' file':' files')+
             (rows.length?' · '+age(Date.now()-rows[0].time):'');
-          item.tooltip=node.service+'\n'+item.description+(scope?' · Following scope':'');
+          item.tooltip=node.service+'\n'+item.description+(scope?' · Под наблюдением':'');
           item.contextValue=scope?'pinned':'service';
           return item;
         }
@@ -62,12 +62,12 @@ function activate(context) {
         item.iconPath=new ThemeIcon(icon,new ThemeColor(color));
         const counts=added===null?'':[(added?'+'+added:''),(deleted?'−'+deleted:'')].filter(Boolean).join(' ');
         const elapsed=age(Date.now()-time);
-        item.description=[conflict?'Unsaved':counts,node.grouped?'':elapsed].filter(Boolean).join(' · ');
+        item.description=[conflict?'Есть несохранённые изменения':counts,node.grouped?'':elapsed].filter(Boolean).join(' · ');
         item.tooltip=file+'\n'+new Date(time).toLocaleTimeString()+' · '+kind+
           (counts?'   '+counts:'')+(conflict?'\nUnsaved changes protected. Compare disk versions separately.':'')+
-          (entry.before===undefined?'\nNo earlier snapshot available.':'');
+          (entry.before===undefined?'\nНет предыдущего снимка.':'');
         item.contextValue=entry.before!==undefined?'comparable':'file';
-        item.command={command:'goforge.live.open',title:'Open Changed File',arguments:[file]};
+        item.command={command:'goforge.live.open',title:'Открыть изменённый файл',arguments:[file]};
         return item;
       }
     }
@@ -76,15 +76,15 @@ function activate(context) {
     provideTextDocumentContent(uri) {
       const [,stamp,which]=uri.path.split('/');
       const entry=entries().find(e=>String(generation)+'-'+e.id===stamp);
-      if (!entry || !['before','after'].includes(which)) throw Error('This live snapshot expired.');
+      if (!entry || !['before','after'].includes(which)) throw Error('Срок хранения снимка истёк.');
       return entry[which]??'';
     }
   });
   async function compare(entry) {
-    if (!entry || entry.before===undefined) return window.showInformationMessage('No earlier disk snapshot is available for this file.');
+    if (!entry || entry.before===undefined) return window.showInformationMessage('Предыдущая версия файла недоступна.');
     const name=path.basename(entry.file);
     const uri=side=>Uri.from({scheme:'goforge-live',path:'/'+generation+'-'+entry.id+'/'+side+'/'+name});
-    await commands.executeCommand('vscode.diff',uri('before'),uri('after'),path.basename(entry.service)+' / '+name+' · Live Changes · '+new Date(entry.time).toLocaleTimeString(),{preview:true});
+    await commands.executeCommand('vscode.diff',uri('before'),uri('after'),path.basename(entry.service)+' / '+name+' · Изменения · '+new Date(entry.time).toLocaleTimeString(),{preview:true});
   }
   async function open(entry,auto=false) {
     if (!entry || itemFor(entry)!==entry || (auto && !inScope(entry))) return;
@@ -113,9 +113,9 @@ function activate(context) {
       const n=scope?services.get(scope)?.length||0:rows.length;
       const count=scope?' · '+path.basename(scope)+'  '+n+'/'+rows.length:
         (services.size>1?' · '+services.size+' services':rows.length?' '+rows.length:'');
-      status.text=(following?'$(eye) Following':paused?'$(debug-pause) Follow paused':'$(pulse) Live')+count;
+      status.text=(following?'$(eye) Наблюдение':paused?'$(debug-pause) Пауза':'$(pulse) Изменения')+count;
       status.color=following?new ThemeColor('textLink.foreground'):paused?new ThemeColor('editorWarning.foreground'):undefined;
-      status.tooltip=following?'Stop following external edits':paused?'Follow stopped to protect unsaved edits. Open Live Changes.':'Open Live Changes';
+      status.tooltip=following?'Перестать следить за правками':paused?'Наблюдение остановлено из-за несохранённых правок. Откройте «Изменения».':'Открыть изменения';
       if (scope) status.tooltip+='\n'+scope+' · '+n+' of '+rows.length+' files';
       status.command=following?'goforge.live.stop':openView;
       status.show();
@@ -123,7 +123,7 @@ function activate(context) {
     const treeKey=JSON.stringify([scope,stream?.extra.size,rows.filter(inScope).map(e=>[e.id,e.service,dirty(e.file),age(now-e.time)])]);
     if (treeKey!==lastTree) {
       lastTree=treeKey;
-      view.message=scope && !rows.some(inScope)?'Waiting for changes in '+path.basename(scope)+'. Use the filter to show all services.':undefined;
+      view.message=scope && !rows.some(inScope)?'Ожидаем изменения в '+path.basename(scope)+'. Используйте фильтр для просмотра всех сервисов.':undefined;
       events.fire(undefined);
     }
     const badges=stream?.activity.badges(now,dirty)||[];
@@ -179,7 +179,7 @@ function activate(context) {
     const current=stream;
     if (!current) return;
     const folders=await window.showOpenDialog({canSelectFiles:false,canSelectFolders:true,canSelectMany:true,
-      title:'Watch Go Services in This Window',openLabel:'Watch'});
+      title:'Наблюдать за сервисами в этом окне',openLabel:'Следить'});
     for (const uri of folders||[]) {
       if (stream!==current) return;
       const error=await current.addFolder(uri);
@@ -192,18 +192,18 @@ function activate(context) {
     if (typeof dir==='string') return setScope(dir);
     const byService=groups(entries());
     const names=serviceLabels(current.services());
-    const options=[{label:'All Services',iconPath:new ThemeIcon(scope?'layers':'check'),dir:''}];
+    const options=[{label:'Все сервисы',iconPath:new ThemeIcon(scope?'layers':'check'),dir:''}];
     for (const [dir,label] of names) {
       const n=byService.get(dir)?.length||0;
       options.push({label,description:(n?n+(n===1?' file':' files')+'  ·  ':'')+dir,
         iconPath:new ThemeIcon(dir===scope?'check':'server'),dir});
     }
-    options.push({label:'Switch Session…',iconPath:new ThemeIcon('multiple-windows'),sessions:true});
-    options.push({label:'Watch Another Service…',iconPath:new ThemeIcon('add'),add:true});
+    options.push({label:'Сменить сессию…',iconPath:new ThemeIcon('multiple-windows'),sessions:true});
+    options.push({label:'Следить за другим сервисом…',iconPath:new ThemeIcon('add'),add:true});
     for (const root of current.extra.keys())
-      options.push({label:'Stop Watching '+names.get(root),description:root,remove:root,iconPath:new ThemeIcon('close')});
-    const pick=await window.showQuickPick(options,{title:'Live Changes · Services',
-      placeHolder:'Filter changes and Follow by service',matchOnDescription:true});
+      options.push({label:'Перестать следить за '+names.get(root),description:root,remove:root,iconPath:new ThemeIcon('close')});
+    const pick=await window.showQuickPick(options,{title:'Изменения · Сервисы',
+      placeHolder:'Отслеживание изменений по сервисам',matchOnDescription:true});
     if (stream!==current || !pick) return;
     if (pick.add) return addService();
     if (pick.sessions) return commands.executeCommand('goforge.live.sessions');

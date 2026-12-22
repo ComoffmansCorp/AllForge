@@ -1,8 +1,8 @@
 {
   "name": "database",
   "publisher": "goforge",
-  "displayName": "GoForge · Database",
-  "description": "Configure PostgreSQL, MySQL, SQLite, Redis and ClickHouse connections and inspect schemas.",
+  "displayName": "AllForge · Базы данных",
+  "description": "Подключение и просмотр структуры PostgreSQL, MySQL, SQLite, Redis и ClickHouse.",
   "version": "0.1.0",
   "license": "Apache-2.0",
   "engines": { "vscode": "^1.110.0" },
@@ -10,6 +10,6 @@
   "activationEvents": ["onCommand:goforge.database.open"],
   "capabilities": { "untrustedWorkspaces": { "supported": true } },
   "contributes": {
-    "commands": [{"command":"goforge.database.open","category":"Database","title":"Data Sources and Drivers","icon":"$(database)"}]
+    "commands": [{"command":"goforge.database.open","category":"База данных","title":"Источники данных и драйверы","icon":"$(database)"}]
   }
 }

@@ -30,9 +30,9 @@ test('commands use fresh terminals and validate the trusted root and working dir
       expect(()=>normalize({...cfg,...patch},[root])).toThrow();
     }
     await symlink(tmpdir(),root+'/link');
-    await expect(directory({...cfg,cwd:'link'})).rejects.toThrow('outside');
+    await expect(directory({...cfg,cwd:'link'})).rejects.toThrow('за пределами');
     vscode.workspace.isTrusted=false;
-    await expect(launch(vscode,cfg)).rejects.toThrow('Trust');
+    await expect(launch(vscode,cfg)).rejects.toThrow('доверенный');
     expect(terminals).toHaveLength(2);
   } finally {await rm(root,{recursive:true});}
 });

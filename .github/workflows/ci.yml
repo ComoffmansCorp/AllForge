@@ -1,5 +1,5 @@
-# GoForge continuous integration. Releases are published separately after verification.
-name: GoForge
+# AllForge continuous integration. Releases are published separately after verification.
+name: AllForge
 on:
   pull_request:
     branches: [main, develop]
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: goforge-${{ github.ref }}
+  group: allforge-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -39,7 +39,7 @@ jobs:
             test "$GITHUB_REF_NAME" = "v$(jq -r .goforgeVersion port/product.json)"
             grep -qFx "## $GITHUB_REF_NAME" CHANGELOG.md
           fi
-      - name: Test Go tooling, search, sessions and databases
+      - name: Test language profiles, agents, sessions and databases
         run: |
           bun test port/goforge/tests
           (cd port/fixtures/goforge/user-service && go test ./...)
@@ -83,15 +83,17 @@ jobs:
           "$RUNNER_TEMP/dmg/bin/pip" install dmgbuild==2.0.0
           echo "$RUNNER_TEMP/dmg/bin" >> "$GITHUB_PATH"
       - name: Test the macOS workbench
-        run: port/tools/cargo-test goforge product::tests workbench::themes::tests workbench::menubar::tests
+        run: |
+          port/tools/cargo-test goforge part_view product::tests workbench::themes::tests workbench::menubar::tests nls::tests
+          port/tools/cargo-test -p exthost session::tests language_packs::tests
       - name: Package Apple silicon disk image and verify SHA-256
         if: github.event_name != 'pull_request'
         run: port/goforge/build-release
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: github.event_name != 'pull_request'
         with:
-          name: GoForge-macos-arm64
-          path: dist/GoForge-*.dmg*
+          name: AllForge-macos-arm64
+          path: dist/AllForge-*.dmg*
           if-no-files-found: error
           retention-days: 14
           compression-level: 0

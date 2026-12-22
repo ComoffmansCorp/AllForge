@@ -37,7 +37,7 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 ## Enforcement
 
-Instances of abuse may be reported privately to the GoForge maintainer through the [project contact](https://github.com/ComoffmansCorp). Do not publish personal information.
+Instances of abuse may be reported privately to the AllForge maintainer through the [project contact](https://github.com/ComoffmansCorp). Do not publish personal information.
 
 All community leaders are obligated to respect the privacy and security of the reporter of any incident.
 

@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs/promises');
 const path=require('node:path');
-const TABS=['Sessions','Agents','Recent','Find'];
+const TABS=['Сессии','Агенты','Недавние','Найти'];
 const IGNORE=new Set(['vendor','node_modules','target','dist','build','coverage','out','bin','__pycache__']);
 
 // Only expand folders in the explicitly watched roots, and only on Find.
@@ -41,8 +41,8 @@ function picker(vscode,context,session) {
         let tab=0,done=false,dirs,loading=false;
         const icon=id=>new ThemeIcon(id);
         const subscriptions=[];
-        const create={label:'New Session from Folder…',iconPath:icon('add'),create:true,alwaysShow:true};
-        const browse={label:'Browse for Folder…',iconPath:icon('folder-opened'),create:true,alwaysShow:true};
+        const create={label:'Новая сессия из папки…',iconPath:icon('add'),create:true,alwaysShow:true};
+        const browse={label:'Выбрать папку…',iconPath:icon('folder-opened'),create:true,alwaysShow:true};
         const finish=value=>{
           if (done) return;
           done=true;active=undefined;
@@ -63,19 +63,19 @@ function picker(vscode,context,session) {
           const pinned=pins.has(row.key);
           const agent=agents.has(row.key);
           return {...row,iconPath:selected?icon('check'):agent?icon('hubot'):row.iconPath,
-            buttons:[{iconPath:icon(pinned?'pinned':'pin'),tooltip:pinned?'Unpin Session':'Pin Session'},
-              {iconPath:icon(agent?'remove':'hubot'),tooltip:agent?'Remove from Agents':'Add to Agents'}]};
+            buttons:[{iconPath:icon(pinned?'pinned':'pin'),tooltip:pinned?'Открепить сессию':'Закрепить сессию'},
+              {iconPath:icon(agent?'remove':'hubot'),tooltip:agent?'Убрать из агентов':'Добавить к агентам'}]};
         };
         const render=()=>{
           if (done) return;
-          pick.title='GoForge Sessions · '+TABS[tab];
-          pick.placeholder=['Filter or create…','Find a linked session…','Recent sessions and projects…','Find a folder…'][tab];
+          pick.title='Сессии AllForge · '+TABS[tab];
+          pick.placeholder=['Поиск или создание сессии…','Поиск связанной сессии…','Последние сессии и проекты…','Найти папку…'][tab];
           pick.busy=tab===3 && loading;
           const sorted=rows.sessions.slice().sort((a,b)=>Number(pins.has(b.key))-Number(pins.has(a.key)));
           switch (tab) {
             case 0: pick.items=sorted.map(present);break;
             case 1: pick.items=[...sorted.filter(r=>agents.has(r.key)).map(present),
-              {label:'Link a Session to Agents…',iconPath:icon('add'),link:true,alwaysShow:true}];break;
+              {label:'Связать сессию с агентами…',iconPath:icon('add'),link:true,alwaysShow:true}];break;
             case 2: pick.items=[...rows.recent,...rows.projects,...rows.actions];break;
             case 3: pick.items=[...(dirs||[]).map(dir=>({label:path.basename(dir),description:path.dirname(dir),dir,create:true,iconPath:icon('folder')})),browse];break;
           }
@@ -106,8 +106,8 @@ function picker(vscode,context,session) {
             if (row.link) {
               tab=-1;
               pick.value='';
-              pick.title='GoForge Sessions · Agents';
-              pick.placeholder='Select the session to link…';
+              pick.title='Сессии AllForge · Агенты';
+              pick.placeholder='Выберите сессию…';
               pick.items=rows.sessions.filter(r=>!agents.has(r.key)).map(present);
               if (!pick.items.length) change(1);
             } else if (tab===-1) {

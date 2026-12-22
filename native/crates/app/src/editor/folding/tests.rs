@@ -697,7 +697,7 @@ fn a_hyphen_next_to_a_class_escape_is_literal() {
     assert_eq!(marker_regex(r"[a\d-z]", "").unwrap().find("-"), Some((0, 1)));
 }
 
-/// GoForge regression for the JS pattern supplied by golang.Go 0.58.0.
+/// AllForge regression for the JS pattern supplied by golang.Go 0.58.0.
 #[test]
 fn goforge_go_word_pattern_accepts_brackets_and_identifiers() {
     let pattern = r#"(-?\d*\.\d\w*)|([^`~!@#%^&*()\-=+[{\]}\\|;:'",.<>/?\s]+)"#;

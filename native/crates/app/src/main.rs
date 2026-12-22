@@ -269,7 +269,7 @@ fn main() -> anyhow::Result<()> {
     let home = home_dir().unwrap_or_default();
     let locale = nls::user_locale(flag_value("--locale").as_deref(), &output::log_levels::argv_file(&home));
     perf::mark("code/willGenerateNls");
-    let resolved = exthost::language_packs::resolve_nls(&user_data, &locale);
+    let resolved = exthost::language_packs::resolve_with_bundled_pack(&user_data, &app_root, &locale);
     nls::init(&resolved);
     exthost::language_packs::set_nls(&user_data, resolved);
     perf::mark("code/didGenerateNls");
@@ -311,7 +311,7 @@ fn main() -> anyhow::Result<()> {
         perf::mark("code/mainAppReady");
         // Process-local registration. No installation in the user's Fonts folder.
         if let Err(error) = cx.text_system().add_fonts(vec![std::borrow::Cow::Borrowed(include_bytes!("../../../../port/goforge/JetBrainsMono-Regular.ttf"))]) {
-            eprintln!("GoForge font registration failed: {error}");
+            eprintln!("AllForge font registration failed: {error}");
         }
         workbench::accessibility::watch_assistive_apps(cx);
         #[cfg(target_os = "linux")]
@@ -1010,7 +1010,7 @@ pub(crate) fn home_dir() -> Option<PathBuf> {
 
 fn default_user_data() -> anyhow::Result<PathBuf> {
     let home = home_dir().ok_or_else(|| anyhow::anyhow!("HOME or USERPROFILE is not set"))?;
-    // GoForge never adopts or moves another editor's profile.
+    // AllForge never adopts or moves another editor's profile.
     let dir = home.join(product::get("dataFolderName").as_str().expect("product data directory"));
     std::fs::create_dir_all(&dir)?;
     Ok(dir)

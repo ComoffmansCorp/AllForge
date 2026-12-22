@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-@@nonce@@'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Агенты</title>
+<style>@@style@@</style>
+</head>
+<body>
+<aside id="left">
+  <header><b>Проекты</b><button id="tree" title="Создать рабочее дерево Git" aria-label="Создать рабочее дерево Git">＋</button></header>
+  <div id="spaces"></div>
+  <section id="shells"></section>
+  <nav class="actions">
+    <button id="new">＋ Новая задача</button>
+    <button id="start" hidden>▷ Запустить черновики</button>
+    <button id="stop" hidden>□ Остановить очередь</button>
+    <button id="inbox" hidden>Входящие</button>
+  </nav>
+  <footer><button id="terminal" title="Оболочка внутри вкладки «Агенты»">›_ Терминал</button><button id="pair" title="Два терминала в панели IDE">◫ Рядом</button></footer>
+</aside>
+<main>
+  <header id="top">
+    <button id="projects" title="Показать или скрыть проекты" aria-label="Проекты">◧</button>
+    <nav id="tabs"></nav>
+    <button id="plusTab" title="Новая задача" aria-label="Новая задача">＋</button>
+    <button id="explorer" title="Показать или скрыть файлы" aria-label="Файлы">◨</button>
+  </header>
+  <div id="error" role="alert" hidden></div>
+  <div id="welcome" hidden></div>
+  <section id="queue" hidden>
+    <div id="cards"></div>
+    <div id="compose">
+      <textarea id="prompt" rows="2" placeholder="Что поручить агенту?" aria-label="Условие задачи" maxlength="24000"></textarea>
+      <div id="deps" hidden></div>
+      <div class="row"><select id="provider" aria-label="Агент"><option value="terminal">Терминал · любой CLI</option><option value="codex">Codex · авто</option><option value="claude">Claude · авто</option><option value="gemini">Gemini · авто</option><option value="opencode">OpenCode · авто</option></select>
+        <button id="selection" hidden>＋ Выделение</button><input id="model" hidden placeholder="По умолчанию" aria-label="Название модели">
+        <button id="after" hidden>Зависимости</button><button id="chain" title="Создать цепочку из трёх задач">План → Код → Проверка</button><button id="cancel" hidden>Отмена</button>
+        <button class="primary" id="add">Создать</button>
+      </div>
+    </div>
+  </section>
+  <div id="dock" hidden>
+    <section id="review">
+      <header><button id="editFile" title="Открыть файл в редакторе" aria-label="Открыть файл в редакторе">↗</button><span id="path"></span><small id="stats"></small>
+        <nav id="modes"><button id="code">Код</button><button id="unified">Изменения</button><button id="split">Рядом</button></nav>
+        <button id="maximize" title="Развернуть или свернуть проверку" aria-label="Размер проверки">⛶</button>
+      </header>
+      <div id="source"></div>
+      <footer><span id="info"></span><button id="send">Создать задачу по замечаниям →</button></footer>
+    </section>
+    <section id="console">
+      <header><nav id="terms"></nav><button id="plusShell" title="Новый терминал" aria-label="Новый терминал">＋</button><button id="wide" title="Развернуть или свернуть терминал" aria-label="Размер терминала">⛶</button></header>
+      <div id="screen"></div>
+      <div id="shellEmpty"><button id="launch">›_ Открыть терминал</button><small>Запустите любой CLI вручную</small></div>
+    </section>
+  </div>
+  <section id="notes" hidden></section>
+  <footer id="status"><nav><button id="tasks">Задачи</button><button id="diff">Проверка</button><button id="comments">Замечания</button></nav><span id="branch"></span><small id="summary"></small></footer>
+</main>
+<aside id="right">
+  <header><nav><button id="allFiles">Файлы</button><button id="modified">Изменения <small id="count"></small></button></nav><button id="refresh" title="Обновить файлы" aria-label="Обновить файлы">↻</button></header>
+  <input id="filter" type="search" placeholder="Найти в списке" aria-label="Фильтр файлов">
+  <div id="files"></div>
+</aside>
+<script nonce="@@nonce@@">@@terminal@@</script>
+<script nonce="@@nonce@@">@@client@@</script>
+</body></html>

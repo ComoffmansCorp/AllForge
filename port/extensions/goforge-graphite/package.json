@@ -1,7 +1,7 @@
 {
   "name": "graphite",
   "publisher": "goforge",
-  "displayName": "GoForge · Color Themes",
+  "displayName": "AllForge · Цветовые темы",
   "version": "0.1.0",
   "license": "Apache-2.0",
   "engines": { "vscode": "^1.110.0" },
@@ -9,23 +9,23 @@
   "contributes": {
     "themes": [
       { "id": "Dark Graphite", "label": "Dark Graphite", "uiTheme": "vs-dark", "path": "./graphite.json" },
-      {"id": "GoForge Darcula", "label": "GoForge Darcula", "uiTheme": "vs-dark", "path": "./darcula.json"},
-      {"id": "GoForge Islands Light", "label": "GoForge Islands Light", "uiTheme": "vs", "path": "./islands-light.json"},
-      {"id": "GoForge One Dark", "label": "GoForge One Dark", "uiTheme": "vs-dark", "path": "./one-dark.json"},
-      {"id": "GoForge Nord", "label": "GoForge Nord", "uiTheme": "vs-dark", "path": "./nord.json"},
-      {"id": "GoForge Gruvbox", "label": "GoForge Gruvbox", "uiTheme": "vs-dark", "path": "./gruvbox.json"},
-      {"id": "GoForge GitHub Light", "label": "GoForge GitHub Light", "uiTheme": "vs", "path": "./github-light.json"}
+      {"id": "GoForge Darcula", "label": "AllForge Darcula", "uiTheme": "vs-dark", "path": "./darcula.json"},
+      {"id": "GoForge Islands Light", "label": "AllForge Islands Light", "uiTheme": "vs", "path": "./islands-light.json"},
+      {"id": "GoForge One Dark", "label": "AllForge One Dark", "uiTheme": "vs-dark", "path": "./one-dark.json"},
+      {"id": "GoForge Nord", "label": "AllForge Nord", "uiTheme": "vs-dark", "path": "./nord.json"},
+      {"id": "GoForge Gruvbox", "label": "AllForge Gruvbox", "uiTheme": "vs-dark", "path": "./gruvbox.json"},
+      {"id": "GoForge GitHub Light", "label": "AllForge GitHub Light", "uiTheme": "vs", "path": "./github-light.json"}
     ],
     "iconThemes": [
-      { "id": "goforge", "label": "GoForge", "path": "./files.json" }
+      { "id": "goforge", "label": "AllForge", "path": "./files.json" }
     ],
     "configuration": {
-      "title": "GoForge",
+      "title": "AllForge",
       "properties": {
         "goforge.layout.enabled": {
           "type": "boolean",
           "default": true,
-          "description": "Use the compact GoForge toolbar and tool shortcuts on macOS."
+          "description": "Компактная панель инструментов AllForge в macOS."
         }
       }
     },

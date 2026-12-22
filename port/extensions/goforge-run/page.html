@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="ru"><head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-@@nonce@@'; style-src 'nonce-@@nonce@@'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Run Configurations</title>
+<title>Конфигурации запуска</title>
 <style nonce="@@nonce@@">@@style@@</style>
 </head><body>
 <svg class="defs" aria-hidden="true"><defs>
@@ -15,20 +15,20 @@
 <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
 </defs></svg>
 <main>
-<header><div><h1>Run Configurations</h1><p id="project"></p></div><button id="add" title="New configuration" class="primary"><svg><use href="#plus"/></svg>New</button></header>
-<p id="trust" hidden>Trust this workspace to run commands.</p>
+<header><div><h1>Конфигурации запуска</h1><p id="project"></p></div><button id="add" title="Новая конфигурация" class="primary"><svg><use href="#plus"/></svg>Создать</button></header>
+<p id="trust" hidden>Для выполнения команд подтвердите доверие к проекту.</p>
 <div id="list"></div>
 <form hidden id="form">
 <h2 id="heading"></h2>
-<label>Name<input id="name" required maxlength="80" placeholder="Local service" autocomplete="off"></label>
-<label>Command<input id="command" required maxlength="4096" placeholder="go run ./cmd/service" spellcheck="false" autocomplete="off"></label>
-<label id="roots">Project folder<select id="root"></select></label>
-<label>Working directory<input id="cwd" placeholder="." maxlength="1024" spellcheck="false" autocomplete="off"></label>
-<p>Paths start at the project folder. Commands are stored locally in plain text. Use environment variables for secrets.</p>
-<div class="buttons"><button type="button" id="remove" hidden>Delete</button><button type="button" id="cancel">Cancel</button><button class="primary" type="submit">Save</button></div>
+<label>Название<input id="name" required maxlength="80" placeholder="Локальный сервис" autocomplete="off"></label>
+<label>Команда<input id="command" required maxlength="4096" placeholder="go run ./cmd/service" spellcheck="false" autocomplete="off"></label>
+<label id="roots">Папка проекта<select id="root"></select></label>
+<label>Рабочая папка<input id="cwd" placeholder="." maxlength="1024" spellcheck="false" autocomplete="off"></label>
+<p>Пути отсчитываются от папки проекта. Команды сохраняются локально открытым текстом. Для секретов используйте переменные окружения.</p>
+<div class="buttons"><button type="button" id="remove" hidden>Удалить</button><button type="button" id="cancel">Отмена</button><button class="primary" type="submit">Сохранить</button></div>
 </form>
 <p role="alert" id="error" hidden></p>
-<footer><svg><use href="#shell"/></svg>Each run opens a new terminal.<span></span><kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd></footer>
+<footer><svg><use href="#shell"/></svg>Каждый запуск открывает новый терминал.<span></span><kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd></footer>
 </main>
 <script nonce="@@nonce@@">@@client@@</script>
 </body></html>

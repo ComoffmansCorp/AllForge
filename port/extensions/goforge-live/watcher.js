@@ -48,12 +48,12 @@ class Watcher {
   // settings, open a workspace, run a command or persist this permission.
   async addFolder(uri) {
     if (uri.scheme!=='file' || !this.vscode.workspace.isTrusted || !await goFolder(uri.fsPath))
-      return 'Select a local folder containing go.mod or go.work.';
+      return 'Выберите локальную папку с go.mod или go.work.';
     if (this.closed) return;
     const root=uri.fsPath;
-    if (this.extra.size>=12) return 'This window is already watching 12 additional folders.';
+    if (this.extra.size>=12) return 'Уже отслеживаются 12 дополнительных папок.';
     if ([...this.roots,...this.extra.keys()].some(dir=>contains(dir,root)||contains(root,dir)))
-      return 'This folder overlaps a project already being watched.';
+      return 'Эта папка пересекается с отслеживаемым проектом.';
     const pattern=new this.vscode.RelativePattern(uri,'**/*');
     const watcher=this.watch(pattern);
     this.extra.set(root,watcher);

@@ -1,5 +1,5 @@
-<!-- Rewritten for GoForge by GoForge contributors. -->
-# Contributing to GoForge
+<!-- Rewritten for AllForge by AllForge contributors. -->
+# Contributing to AllForge
 
 Start from `develop`. Use `feature/<name>` for functionality, `fix/<name>` for corrections and `release/<version>` for release preparation. Send focused pull requests to `develop`. Stabilized releases are promoted to `main`. Preview tags can point to release branches. Do not commit credentials, personal paths, customer code or private screenshots.
 
@@ -26,4 +26,4 @@ port/tools/cargo-test goforge product::tests workbench::themes::tests workbench:
 port/goforge/build-release
 ```
 
-Release builds take committed files from Git, remap local paths and write the image and checksum to `dist/`. The packaging script verifies the pinned runtime archive and Go extension. The dedicated [workflow](.github/workflows/ci.yml) and [release guide](docs/RELEASING.md) describe the checks. Historical port documents describe other platforms and build infrastructure. Use the local GoForge commands above for this project.
+Release builds take committed files from Git, remap local paths and write the image and checksum to `dist/`. The packaging script verifies the pinned runtime archive, Go extension, Russian language pack and xterm.js assets. The dedicated [workflow](.github/workflows/ci.yml) and [release guide](docs/RELEASING.md) describe the checks. Historical port documents describe other platforms and build infrastructure. Use the local AllForge commands above for this project.

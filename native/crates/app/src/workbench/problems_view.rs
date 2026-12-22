@@ -845,7 +845,7 @@ impl Workbench {
         };
         if !filtered_out {
             // A block, so the text wraps in a narrow view as the reference's does.
-            let text = if self.problems.active_file { "No problems have been detected in the current file." } else { "No problems have been detected in the workspace." };
+            let text = if self.problems.active_file { "В текущем файле нет проблем." } else { "В проекте нет проблем." };
             return message.child(text);
         }
         let message = message.flex().flex_wrap();

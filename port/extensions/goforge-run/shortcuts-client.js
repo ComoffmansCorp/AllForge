@@ -2,11 +2,14 @@
 // Names and hints are editorial. All key caps and command conditions come
 // from this window's resolver. Never include command arguments in the guide.
 const names={
+  'allforge.ide':['Вернуться к коду','Открыть файл, с которого вы перешли к агентам.'],
+  'allforge.agents':['Открыть агентов','Запускайте задачи и терминалы, проверяйте изменения.'],
+  'allforge.agents.inbox':['Следующий результат агента','Открыть папку завершённой задачи.'],
   'goforge.search':['Поиск по проекту','Найдите файл, метод, тип или команду. Двойной Shift нажимайте два раза подряд.'],
   'goforge.live.sessions':['Переключить сессию','Выберите сервис или открытый терминал. Кнопка + создаёт сессию из папки.'],
   'goforge.live.previous':['Вернуться к предыдущей сессии','После первого переключения между сессиями. Повторное нажатие вернёт обратно.'],
   'goforge.live.newSession':['Создать сессию из папки'],
-  'workbench.view.extension.goforge-live':['Показать внешние изменения','Live Changes группирует файлы по сервисам. Включите доверие только для знакомого проекта.'],
+  'workbench.view.extension.goforge-live':['Показать внешние изменения','Панель изменений группирует файлы по сервисам. Включите доверие только для знакомого проекта.'],
   'goforge.live.toggle':['Следить за изменениями','Переходит к свежей правке в выбранном сервисе. Ввод текста ставит слежение на паузу.'],
   'goforge.projects.pick':['Переключить проект','Откройте закреплённый или недавний проект.'],
   'goforge.run.pick':['Запустить команду','Выберите конфигурацию. Команда откроется в отдельном терминале.'],
@@ -88,9 +91,9 @@ function category(id) {
 function describe(row) {
   const {id,number}=row;
   const [name,hint]=names[id]||[];
-  const title=id==='goforge.live.tab'?'Вкладка '+(['Sessions','Agents','Recent','Find'][number]||'сессий'):
+  const title=id==='goforge.live.tab'?'Вкладка '+(['Сессии','Агенты','Недавние','Найти'][number]||'сессий'):
     id==='goforge.live.jump'?'Открыть сессию № '+(number||'…'):name||row.title||id.split('.').at(-1).replace(/([a-z])([A-Z])/g,'$1 $2');
-  const scope=[['goforgeSessionsVisible','В окне сессий'],['goforgeSearchVisible','В окне поиска GoForge'],
+  const scope=[['goforgeSessionsVisible','В окне сессий'],['goforgeSearchVisible','В окне поиска AllForge'],
     ['terminalFocus','В терминале'],['editorTextFocus','В редакторе'],['inQuickOpen','В окне выбора'],['listFocus','В списке']]
     .find(([key])=>row.when.includes(key)&&!row.when.includes('!'+key));
   return {...row,title,note:hint||scope?.[1]||(row.custom?'Своя привязка':''),group:category(id)};

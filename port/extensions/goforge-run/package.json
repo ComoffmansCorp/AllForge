@@ -2,20 +2,20 @@
   "name":"run",
   "publisher":"goforge",
   "version":"0.1.0",
-  "displayName":"GoForge · Search and Run",
-  "description":"Find files, Go symbols, text and project actions. Run saved commands in separate terminals.",
+  "displayName":"AllForge · Поиск и запуск",
+  "description":"Поиск по файлам, символам, тексту и действиям. Запуск команд в отдельных терминалах.",
   "license":"Apache-2.0",
   "engines":{"vscode":"^1.110.0"},
   "main":"./extension.js",
   "enabledApiProposals":["findTextInFiles"],
   "activationEvents":["onStartupFinished","onCommand:goforge.search","onCommand:goforge.run.manage","onCommand:goforge.run.pick"],
-  "capabilities":{"untrustedWorkspaces":{"supported":"limited","description":"Search remains available. Terminal commands require a trusted project."}},
+  "capabilities":{"untrustedWorkspaces":{"supported":"limited","description":"Поиск доступен всегда. Для запуска команд требуется доверие к проекту."}},
   "contributes":{
     "commands":[
-      {"command":"goforge.shortcuts","title":"Keyboard Shortcuts Guide","category":"GoForge","icon":"$(keyboard)"},
-      {"command":"goforge.search","title":"Search Everywhere","category":"GoForge","icon":"$(search)"},
-      {"command":"goforge.run.manage","title":"Run Configurations","category":"GoForge","icon":"$(terminal)","enablement":"workbenchState != empty"},
-      {"command":"goforge.run.pick","title":"Run in New Terminal","category":"GoForge","icon":"$(play-circle)","enablement":"workbenchState != empty && isWorkspaceTrusted"}
+      {"command":"goforge.shortcuts","title":"Справочник сочетаний клавиш","category":"AllForge","icon":"$(keyboard)"},
+      {"command":"goforge.search","title":"Поиск по проекту","category":"AllForge","icon":"$(search)"},
+      {"command":"goforge.run.manage","title":"Конфигурации запуска","category":"AllForge","icon":"$(terminal)","enablement":"workbenchState != empty"},
+      {"command":"goforge.run.pick","title":"Запустить в новом терминале","category":"AllForge","icon":"$(play-circle)","enablement":"workbenchState != empty && isWorkspaceTrusted"}
     ],
     "keybindings":[
       {"key":"shift shift","command":"goforge.search","when":"!inQuickOpen && !terminalFocus"},

@@ -212,6 +212,7 @@ pub fn user_locale(locale_flag: Option<&str>, argv_file: &Path) -> String {
     };
     match locale_flag.map(str::to_owned).or_else(argv_locale) {
         Some(locale) => locale.to_lowercase(),
+        None if crate::product::get("allforgeLocale") == "ru" => "ru".to_owned(),
         None => process_zh_locale(&os_locale().to_lowercase()),
     }
 }

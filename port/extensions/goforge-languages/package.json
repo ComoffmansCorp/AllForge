@@ -1,0 +1,16 @@
+{
+  "name":"languages", "publisher":"allforge", "version":"0.4.0", "license":"Apache-2.0",
+  "displayName":"AllForge · Языки проектов", "engines":{"vscode":"^1.110.0"},
+  "main":"./extension.js", "activationEvents":["onStartupFinished"],
+  "capabilities":{"untrustedWorkspaces":{"supported":true}},
+  "contributes":{
+    "commands":[
+      {"command":"allforge.languages.select","title":"Выбрать язык проекта","category":"AllForge"},
+      {"command":"allforge.languages.install","title":"Установить расширения для языка проекта","category":"AllForge"}
+    ],
+    "configuration":{"title":"AllForge · Языки","properties":{
+      "allforge.languages.extensions":{"scope":"application","type":"string","enum":["ask","automatic","off"],"default":"ask",
+        "description":"Установка недостающих расширений из Open VSX в доверенных локальных проектах. Проверки издателей сохраняются."}
+    }}
+  }
+}

@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-: "${APP:?Set APP to the absolute path of a packaged GoForge executable}"
+: "${APP:?Set APP to the absolute path of a packaged AllForge executable}"
 dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 mkdir "$dir/demo"

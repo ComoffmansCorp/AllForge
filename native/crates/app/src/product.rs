@@ -93,7 +93,7 @@ pub mod test_quality {
 /// The port's version users see: VS Code's `version` with product.json `release` (port/product.json, the port's build
 /// of that VS Code version) as a fourth number, `1.150.0.1` or `1.150.0.1-insider`. Extensions see `crate::VERSION`.
 pub fn display_version() -> String {
-    // GoForge keeps the VS Code API version separate from the local product version.
+    // AllForge keeps the VS Code API version separate from the local product version.
     get("goforgeVersion").as_str().map(str::to_owned).unwrap_or_else(|| with_release(get("version").as_str().unwrap_or_default(), get("release").as_u64().unwrap_or(0)))
 }
 
@@ -121,8 +121,8 @@ mod tests {
     #[test]
     fn reads_the_checkout_product() {
         super::load(std::path::Path::new(env!("VSCODE_SRC")), false);
-        assert_eq!(super::name_long(), "GoForge");
-        assert_eq!(super::name_short(), "GoForge");
+        assert_eq!(super::name_long(), "AllForge");
+        assert_eq!(super::name_short(), "AllForge");
         assert_eq!(super::get("urlProtocol"), exthost::session::URL_PROTOCOL);
         assert_eq!(super::get("darwinBundleIdentifier"), crate::policy::BUNDLE_IDENTIFIER);
         assert!(super::get("version").as_str().is_some_and(|version| version.starts_with("1.150")));

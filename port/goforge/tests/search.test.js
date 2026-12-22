@@ -58,11 +58,11 @@ test('preview respects unsaved text, binary detection, workspace boundaries and 
     expect(snippet.first+snippet.active).toBe(32);
     expect(snippet.lines.length).toBeLessThan(30);
     await writeFile(uri.fsPath,'binary\0');
-    expect((await excerpt({workspace},{uri})).message).toContain('Binary');
+    expect((await excerpt({workspace},{uri})).message).toContain('Двоичный');
     workspace.textDocuments=[{uri,lineCount:1,lineAt:()=>({text:'edited'})}];
     expect((await excerpt({workspace},{uri})).lines).toEqual(['edited']);
     workspace.textDocuments=[];
     await symlink(tmpdir(),root+'/link');
-    expect((await excerpt({workspace},{uri:{...uri,fsPath:root+'/link'}})).message).toContain('outside');
+    expect((await excerpt({workspace},{uri:{...uri,fsPath:root+'/link'}})).message).toContain('за пределами');
   } finally {await rm(root,{recursive:true});}
 });

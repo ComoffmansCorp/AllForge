@@ -18,7 +18,7 @@ export CARGO_PROFILE_RELEASE_OPT_LEVEL=2 CARGO_PROFILE_RELEASE_DEBUG=0 CARGO_PRO
 export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$HOME=/builder"$'\x1f'"--remap-path-prefix=$stage=/goforge"
 (cd "$stage/native" && cargo gc build --release --locked -p app)
 export BINARY="$stage/native/target/release/rscode"
-export OUT="$stage/GoForge.app"
+export OUT="$stage/AllForge.app"
 port/goforge/package-macos
 python3 port/goforge/check-package.py "$OUT"
 APP="$OUT" port/goforge/make-dmg

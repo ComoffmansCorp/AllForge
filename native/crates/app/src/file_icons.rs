@@ -209,7 +209,7 @@ impl FileIconTheme {
     /// lowercase; a key's parent folder (`dir/name`) adds its `-name-dir-icon` class.
     fn definition_id(&self, path: &str, language_id: &str, kind: ThemeKind) -> Option<&str> {
         let (name, parent) = name_and_parent(path);
-        // GoForge: VS Code associations cover extensions but not Go's _test.go suffix.
+        // AllForge: VS Code associations cover extensions but not Go's _test.go suffix.
         if self.id == "goforge" && name.ends_with("_test.go") && self.definitions.contains_key("go-test") {
             return Some("go-test");
         }

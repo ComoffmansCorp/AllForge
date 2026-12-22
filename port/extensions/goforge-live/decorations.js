@@ -36,9 +36,9 @@ function decorations(vscode,context) {
       const type=styles.get(change.kind+phase);
       const range=new Range(change.start,0,change.end,doc.lineAt(change.end).text.length);
       const hoverMessage=new MarkdownString();
-      hoverMessage.appendText('Live Changes   +'+change.add+'  −'+change.del+'   ·   '+new Date(entry.time).toLocaleTimeString());
+      hoverMessage.appendText('Изменения   +'+change.add+'  −'+change.del+'   ·   '+new Date(entry.time).toLocaleTimeString());
       if (change.del) {
-        hoverMessage.appendText('\n\nPrevious text\n'+(change.removed||'(empty line)'));
+        hoverMessage.appendText('\n\nРаньше\n'+(change.removed||'(пустая строка)'));
         if (change.del>8||change.removed.length===700) hoverMessage.appendText('\n…');
       }
       const option={range,hoverMessage};

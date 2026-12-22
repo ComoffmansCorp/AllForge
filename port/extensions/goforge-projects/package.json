@@ -2,8 +2,8 @@
   "name": "projects",
   "publisher": "goforge",
   "version": "0.1.0",
-  "displayName": "GoForge · Projects",
-  "description": "Pin folders, switch to another Go project or reopen a recent workspace.",
+  "displayName": "AllForge · Проекты",
+  "description": "Закрепляйте папки, переключайтесь между проектами и возвращайтесь к недавним проектам.",
   "license": "Apache-2.0",
   "engines": {"vscode": "^1.110.0"},
   "main": "./extension.js",
@@ -11,24 +11,24 @@
   "capabilities": {"untrustedWorkspaces":{"supported":true}},
   "contributes": {
     "viewsContainers": {
-      "activitybar": [{"id":"goforge-projects","title":"Projects","icon":"./projects.svg"}]
+      "activitybar": [{"id":"goforge-projects","title":"Проекты","icon":"./projects.svg"}]
     },
     "views": {
-      "goforge-projects": [{"id":"goforge.projects.list","name":"Projects","icon":"./projects.svg","contextualTitle":"Projects"}]
+      "goforge-projects": [{"id":"goforge.projects.list","name":"Проекты","icon":"./projects.svg","contextualTitle":"Проекты"}]
     },
     "viewsWelcome": [
-      {"view":"goforge.projects.list","contents":"Keep your Go projects here.\n[Add Project](command:goforge.projects.add)\n[Open Recent](command:workbench.action.openRecent)"}
+      {"view":"goforge.projects.list","contents":"Ваши проекты.\n[Добавить проект](command:goforge.projects.add)\n[Недавние проекты](command:workbench.action.openRecent)"}
     ],
     "commands": [
-      {"command":"goforge.projects.pick","title":"Switch Project","category":"GoForge","icon":"$(search)"},
-      {"command":"goforge.projects.add","title":"Add Project","category":"GoForge","icon":"$(add)"},
-      {"command":"goforge.projects.pinCurrent","title":"Pin Current Project","category":"GoForge","icon":"$(pin)","enablement":"workbenchState != empty"},
-      {"command":"goforge.projects.open","title":"Open Project","category":"GoForge","icon":"$(folder-opened)"},
-      {"command":"goforge.projects.openNew","title":"Open in New Window","category":"GoForge","icon":"$(empty-window)"},
-      {"command":"goforge.projects.pin","title":"Pin Project","category":"GoForge","icon":"$(pin)"},
-      {"command":"goforge.projects.unpin","title":"Unpin Project","category":"GoForge","icon":"$(pinned)"},
-      {"command":"goforge.projects.rename","title":"Edit Display Name","category":"GoForge","icon":"$(edit)"},
-      {"command":"goforge.projects.forget","title":"Remove from Projects","category":"GoForge","icon":"$(close)"}
+      {"command":"goforge.projects.pick","title":"Сменить проект","category":"AllForge","icon":"$(search)"},
+      {"command":"goforge.projects.add","title":"Добавить проект","category":"AllForge","icon":"$(add)"},
+      {"command":"goforge.projects.pinCurrent","title":"Закрепить текущий проект","category":"AllForge","icon":"$(pin)","enablement":"workbenchState != empty"},
+      {"command":"goforge.projects.open","title":"Открыть проект","category":"AllForge","icon":"$(folder-opened)"},
+      {"command":"goforge.projects.openNew","title":"Открыть в новом окне","category":"AllForge","icon":"$(empty-window)"},
+      {"command":"goforge.projects.pin","title":"Закрепить проект","category":"AllForge","icon":"$(pin)"},
+      {"command":"goforge.projects.unpin","title":"Открепить проект","category":"AllForge","icon":"$(pinned)"},
+      {"command":"goforge.projects.rename","title":"Изменить название","category":"AllForge","icon":"$(edit)"},
+      {"command":"goforge.projects.forget","title":"Убрать из проектов","category":"AllForge","icon":"$(close)"}
     ],
     "menus": {
       "view/title": [

@@ -4,10 +4,10 @@ use super::*;
 
 pub(super) const ROW: f32 = 34.;
 const TABS: [(&str, &str); 4] = [
-    ("Sessions", "⌃E"),
-    ("Agents", "⌃A"),
-    ("Recent", "⌃R"),
-    ("Find", "⌃F"),
+    ("Сессии", "⌃E"),
+    ("Агенты", "⌃A"),
+    ("Недавние", "⌃R"),
+    ("Найти", "⌃F"),
 ];
 
 pub(super) fn owns(input: &QuickInput) -> bool {
@@ -15,7 +15,7 @@ pub(super) fn owns(input: &QuickInput) -> bool {
         && input
             .title
             .as_deref()
-            .is_some_and(|s| s.starts_with("GoForge Sessions · "))
+            .is_some_and(|s| s.starts_with("Сессии AllForge · "))
 }
 
 fn shortcut(input: &QuickInput, position: usize) -> Option<usize> {
@@ -84,7 +84,7 @@ impl Workbench {
         let bg = self.color("quickInput.background");
         let fg = self.foreground_or("quickInput.foreground");
         let dim = self.foreground_or("descriptionForeground");
-        let accent = self.foreground_or("textLink.foreground");
+        let accent = self.forge_accent();
         let field = self.color("input.background");
         let border = self
             .theme
@@ -159,13 +159,13 @@ impl Workbench {
                 self.icon("add", 26., 17., dim)
                     .id("new-session")
                     .role(gpui::Role::Button)
-                    .aria_label("New Session from Folder")
+                    .aria_label("Новая сессия из папки")
                     .rounded(px(8.))
                     .cursor_pointer()
                     .hover(move |d| d.bg(hover))
                     .child(self.hover_target(
                         "new-session-help",
-                        HoverContent::Text("New Session from Folder".into()),
+                        HoverContent::Text("Новая сессия из папки".into()),
                         HoverOptions::quick_input(),
                     ))
                     .on_click(cx.listener(|wb, _, window, cx| {
@@ -211,9 +211,9 @@ impl Workbench {
                         .text_size(px(13.))
                         .text_color(dim)
                         .child(if input.busy {
-                            "Finding folders…"
+                            "Поиск папок…"
                         } else {
-                            "No matches. Use + to create a session."
+                            "Ничего не найдено. Нажмите + для новой сессии."
                         }),
                 )
             })
@@ -239,7 +239,7 @@ impl Workbench {
         let item = &row.item;
         let active = input.focused == Some(index);
         let hovered = self.quick_inputs.hovered == Some(index);
-        let accent = self.foreground_or("textLink.foreground");
+        let accent = self.forge_accent();
         let fg = self.foreground_or("quickInput.foreground");
         let dim = self.foreground_or("descriptionForeground");
         let selected = self

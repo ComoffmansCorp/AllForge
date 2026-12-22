@@ -26,13 +26,13 @@
     editing=undefined;
     confirm=false;
     $('form').hidden=true;
-    $('remove').textContent='Delete';
+    $('remove').textContent='Удалить';
     error('');
   }
   function edit(item){
     close();
     editing=item?.id;
-    $('heading').textContent=editing?'Edit configuration':'New configuration';
+    $('heading').textContent=editing?'Изменение конфигурации':'Новая конфигурация';
     $('name').value=item?.name||'';
     $('command').value=item?.command||'';
     $('cwd').value=item?.cwd||'.';
@@ -51,7 +51,7 @@
     $('root').replaceChildren(...roots.map(r=>new Option(r,r)));
     const list=$('list');
     list.replaceChildren();
-    if (!items.length) list.append(el('p','Save a command with New to run it here.'));
+    if (!items.length) list.append(el('p','Нажмите «Создать» и сохраните команду для запуска.'));
     for (const item of items) {
       const row=el('div');
       row.className='row';
@@ -60,9 +60,9 @@
       copy.append(el('strong',item.name),el('code',item.command));
       if (item.cwd!=='.'||roots.length>1) copy.append(el('small',item.root.split('/').pop()+' / '+item.cwd));
       const kind=/\btest\b/.test(item.command)?'tests':/^(docker|go build)/.test(item.command)?'box':/^go run/.test(item.command)?'play':'shell';
-      const play=button('Run '+item.name+' in a new terminal','play',()=>{error('');api.postMessage({type:'run',id:item.id});});
+      const play=button('Запустить в новом терминале: '+item.name,'play',()=>{error('');api.postMessage({type:'run',id:item.id});});
       play.disabled=!trusted;
-      row.append(icon(kind),copy,button('Edit '+item.name,'edit',()=>edit(item)),play);
+      row.append(icon(kind),copy,button('Изменить: '+item.name,'edit',()=>edit(item)),play);
       list.append(row);
     }
   }
@@ -75,7 +75,7 @@
   };
   $('remove').onclick=()=>{
     if (confirm) api.postMessage({type:'remove',id:editing});
-    else {confirm=true; $('remove').textContent='Confirm delete';}
+    else {confirm=true; $('remove').textContent='Подтвердить удаление';}
   };
   document.addEventListener('keydown',e=>{if(e.key==='Escape') close();});
   window.addEventListener('message',({data})=>{

@@ -2,6 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/ComoffmansCorp/AllForge/releases/download/v0.4.0/AllForge-0.4.0-macos-arm64.dmg"><strong>Download AllForge 0.4.0 ↓</strong></a>
+  &nbsp; · &nbsp; <a href="https://comoffmans.is-a.dev/ComoffmansCorp/allforge/?lang=en">Interactive tour</a>
   &nbsp; · &nbsp; <a href="README.ru.md"><strong>По-русски</strong></a>
   &nbsp; · &nbsp; <a href="https://github.com/ComoffmansCorp/AllForge/releases/tag/v0.4.0">Release notes</a>
   &nbsp; · &nbsp; <a href="https://github.com/ComoffmansCorp/AllForge/issues/new/choose">Feedback</a>
@@ -9,7 +10,7 @@
 
 **AllForge** is a native Rust IDE for Apple silicon. Edit a service, start a terminal agent and review its changes in the same window. The interface defaults to Russian.
 
-![AllForge editing a Python project with the project tree open](docs/images/allforge-editor.png)
+[![AllForge editing a Python project with the project tree open](docs/images/allforge-editor.png)](https://comoffmans.is-a.dev/ComoffmansCorp/allforge/?lang=en)
 
 ## From code to a reviewed change
 

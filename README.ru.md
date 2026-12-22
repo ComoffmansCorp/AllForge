@@ -2,6 +2,7 @@
 
 <p align="center">
   <a href="https://github.com/ComoffmansCorp/AllForge/releases/download/v0.4.0/AllForge-0.4.0-macos-arm64.dmg"><strong>Скачать AllForge 0.4.0 ↓</strong></a>
+  &nbsp; · &nbsp; <a href="https://comoffmans.is-a.dev/ComoffmansCorp/allforge/">Обзор IDE</a>
   &nbsp; · &nbsp; <a href="README.md">English</a>
   &nbsp; · &nbsp; <a href="https://github.com/ComoffmansCorp/AllForge/releases/tag/v0.4.0">О релизе</a>
   &nbsp; · &nbsp; <a href="https://github.com/ComoffmansCorp/AllForge/issues/new/choose">Оставить отзыв</a>
@@ -9,7 +10,7 @@
 
 **AllForge** — среда разработки на Rust для Mac с Apple silicon. В одном окне можно править код, запускать агентов в терминале и проверять изменения по строкам. Русский язык включён по умолчанию.
 
-![Редактор AllForge с проектом на Python](docs/images/allforge-editor.png)
+[![Редактор AllForge с проектом на Python](docs/images/allforge-editor.png)](https://comoffmans.is-a.dev/ComoffmansCorp/allforge/)
 
 ## От задачи до проверки кода
 
